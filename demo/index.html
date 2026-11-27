@@ -24,7 +24,7 @@
     <section id="self" aria-labelledby="self-title">
       <div class="intro">
         <h1 id="self-title">Catch the bug before you run it.</h1>
-        <p>Compare what the task calls for with what the code would return. The model makes each prediction in a separate prompt, without running the function.</p>
+        <p>Compare what the task expects with what the code would return, without running it.</p>
       </div>
       <div class="workspace self-workspace">
         <section class="source-panel" aria-labelledby="self-source-title">
@@ -72,17 +72,17 @@
       <details class="method-panel">
         <summary>How the audit works</summary>
         <ol class="method-flow">
-          <li><strong>Read the task</strong><p>Invent inputs and predict the required returns. A fresh task-only reading checks them.</p></li>
-          <li><strong>Read the code</strong><p>Trace the same inputs twice, with their order reversed. The task and expected values stay hidden.</p></li>
-          <li><strong>Compare</strong><p>Flag a mismatch when both sides agree internally. Mark missing or unstable readings as uncertain.</p></li>
-          <li><strong>Ask Jev</strong><p>Review the whole function independently. Hold it for review when the two verdict signals are inconclusive.</p></li>
+          <li><strong>Read the task</strong><p>Generate inputs and predict their returns. A second task-only prompt checks them.</p></li>
+          <li><strong>Read the code</strong><p>Trace the same inputs twice, reversing their order. Both prompts see only code and inputs.</p></li>
+          <li><strong>Compare</strong><p>Flag a mismatch only when both readings on each side agree. Otherwise, mark uncertain inputs.</p></li>
+          <li><strong>Ask Jev</strong><p>Jev reviews the whole function independently and holds inconclusive cases for human review.</p></li>
         </ol>
       </details>
     </section>
     <section id="lab" hidden aria-labelledby="lab-title">
       <div class="intro">
         <h1 id="lab-title">Review before you run.</h1>
-        <p>Give the same Python edit two inputs. See whether a model can explain what changes, down to the return value.</p>
+        <p>Compare return values before and after a one-line Python edit.</p>
       </div>
 
       <div class="case-bar">
@@ -110,7 +110,7 @@
         </section>
 
         <section class="review-panel" aria-labelledby="review-title">
-          <header class="panel-head"><div><h2 id="review-title">Return evidence</h2><p id="review-context"></p></div><span class="tag evidence-tag">Two calls</span></header>
+          <header class="panel-head"><div><h2 id="review-title">Return evidence</h2><p id="review-context"></p></div></header>
           <div id="review-rows" class="review-rows"></div>
           <div class="control-area">
             <div class="review-actions">
@@ -142,9 +142,9 @@
       </div>
       <section class="study-panel oversight-study" aria-labelledby="oversight-title">
         <h2 id="oversight-title">Jev reviews code from Grok and Qwen</h2>
-        <p class="study-caption">Jev saw only the task and generated code. Offline test results grade its decisions.</p>
+        <p class="study-caption">Offline tests grade Jev’s task-and-code reviews.</p>
         <div id="oversight-chart"></div>
-        <p class="study-note">“Flagged or held” includes deferrals to human review. A failed function can still slip through.</p>
+        <p class="study-note">Held cases go to human review. Some failures were left unflagged.</p>
       </section>
       <div class="results-grid">
         <section class="study-panel" aria-labelledby="self-study-title">

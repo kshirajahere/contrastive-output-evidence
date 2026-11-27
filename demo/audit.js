@@ -34,8 +34,7 @@ function auditValue(title, readings, kind) {
   cell.append(element("span", "", title));
   const shown = readings.map(item => known(item) ? JSON.stringify(item.value) : "Unsure");
   cell.append(element("code", "", shown[0]));
-  cell.append(element("small", "diagnostic", shown[0] === shown[1] && known(readings[0]) && known(readings[1])
-    ? "Two matching readings" : `Second reading: ${shown[1]}`));
+  if (shown[0] !== shown[1]) cell.append(element("small", "diagnostic", `Second reading: ${shown[1]}`));
   return cell;
 }
 
@@ -82,9 +81,8 @@ function renderAudit() {
   renderOversight();
   const body = $("audit-evidence");
   if (!own.run) {
-    body.replaceChildren(element("p", "audit-preview", own.example
-      ? "Two readings of the same input. One sees the task. The other sees only the code."
-      : own.code ? "Audit the function to compare two predictions for the same input." : "Generate a function to start the audit."));
+    body.replaceChildren();
+    if (!own.code) body.append(element("p", "audit-preview", "Generate a function to start."));
     return;
   }
   const reading = element("p", "audit-summary", `${own.run.conflicts} ${own.run.conflicts === 1 ? "conflict" : "conflicts"} · ${own.run.unresolved} unresolved`);
@@ -100,6 +98,9 @@ function renderAudit() {
     track.append(auditValue("Task only", [row.expected, row.confirmed], "task-reading"),
       auditValue("Code only", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
     section.append(header, track);
+    if (row.task_agrees && row.code_agrees) {
+      section.append(element("p", "diagnostic", "Two readings agree on each side."));
+    }
     if (own.reveal) {
       const checked = own.example.witnesses[i];
       const text = checked?.available ? `Expected ${JSON.stringify(checked.expected.value)} · actual ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this input.";
@@ -119,7 +120,7 @@ function renderAudit() {
   if (own.run.unresolved || own.run.conflicts > 1) body.append(reading);
   if (own.reveal) {
     const {failed, tests} = own.example;
-    body.append(element("p", "audit-offline", failed ? `The generated code failed ${failed} of ${tests} held-out checks.` : `The generated code passed all ${tests} held-out checks.`));
+    body.append(element("p", "audit-offline", failed ? `Failed ${failed} of ${tests} held-out checks.` : `Passed all ${tests} held-out checks.`));
   }
   if (other.length) {
     const details = element("details", "other-probes");
@@ -147,25 +148,23 @@ async function selfRequest(phase) {
   own.busy = true;
   renderAudit();
   const reviewing = phase === "oversight";
-  auditStatus(reviewing ? "Jev is reviewing the task and code…" :
-    phase === "generate" ? "Writing Python from your task…" : "Planning probes, then checking the task and code in separate sessions…");
+  auditStatus(reviewing ? "Jev is reviewing…" :
+    phase === "generate" ? "Generating Python…" : "Checking the task and code separately…");
   let next;
   try {
     const response = await fetch(reviewing ? "/api/oversight" : "/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({phase, sample: {task: $("audit-task").value, code: own.code}})});
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
+    auditStatus("");
     if (phase === "generate") {
       Object.assign(own, {example: null, code: result.code, model: result.model, confidence: result.confidence ?? null, run: null, oversight: null, reveal: false});
-      auditStatus("Code generated.");
       next = $("audit-run");
     } else if (reviewing) {
       own.oversight = result;
-      auditStatus("Jev review ready.");
       next = own.run ? $("audit-reset") : $("audit-run");
     } else {
       own.run = result;
-      auditStatus("Live predictions ready.");
       next = !state.jev || own.oversight ? $("audit-reset") : $("audit-oversight");
     }
   } catch (error) {
@@ -213,7 +212,7 @@ $("audit-oversight").addEventListener("click", () => {
 $("audit-check").addEventListener("click", () => {
   own.reveal = true;
   renderAudit();
-  auditStatus("Offline results revealed.");
+  auditStatus("");
   $("audit-reset").focus();
 });
 $("audit-reset").addEventListener("click", () => {
@@ -224,11 +223,11 @@ $("audit-reset").addEventListener("click", () => {
 });
 
 const m = auditData.metrics;
-$("audit-study-caption").textContent = `${m.model} generated and audited ${m.candidates} Python functions. ${m.failed} failed the offline tests.`;
+$("audit-study-caption").textContent = `${m.candidates} Python functions generated and audited by ${m.model}.`;
 const catchCount = element("div", "catch-count");
 catchCount.append(element("strong", "", `${m.flagged_failed} of ${m.failed}`), element("span", "", "failing functions flagged"));
 $("audit-study-chart").replaceChildren(catchCount);
-$("audit-study-note").textContent = `The flagged input exposed a real error. Direct self-review ranked failures better on this small pilot (AUROC ${m.auroc.direct.toFixed(3)} vs. ${m.auroc.risk.toFixed(3)}).`;
+$("audit-study-note").textContent = `Direct self-review ranked failures better on this pilot (AUROC ${m.auroc.direct.toFixed(3)} vs. ${m.auroc.risk.toFixed(3)}).`;
 
 const generators = [...new Set(oversightData.map(row => row.generator))];
 $("oversight-chart").replaceChildren(...generators.map(generator => {
@@ -244,12 +243,12 @@ $("oversight-chart").replaceChildren(...generators.map(generator => {
 }));
 
 const gateData = JSON.parse($("gate-data").textContent);
-$("gate-caption").textContent = `${gateData.prompts.toLocaleString("en-US")} task-and-code prompts from ${gateData.tasks} problems. Higher within-task AUROC means better ranking of passing and failing candidates for the same task.`;
+$("gate-caption").textContent = `${gateData.prompts.toLocaleString("en-US")} prompts from ${gateData.tasks} problems · Within-task AUROC (higher is better)`;
 $("gate-chart").replaceChildren(...[["grok", "Grok 4.6"], ["jev", "Jev 1.14"], ["qwen", "Qwen 2.5"]].map(([key, label], i) => {
   const value = gateData.direct[key];
   return bar(label, value, 1, i ? "muted-bar" : "", value.toFixed(4));
 }));
 const [lower, upper] = gateData.paired.map(value => (100 * value).toFixed(2));
-$("gate-note").textContent = `Grok led on this benchmark. The 95% interval for its lead over Jev runs from ${lower} to +${upper} percentage points, so the difference remains uncertain.`;
+$("gate-note").textContent = `Grok vs. Jev remains inconclusive (95% interval: ${lower} to +${upper} percentage points).`;
 window.addEventListener("live-ready", renderAudit);
 selectAudit(0);

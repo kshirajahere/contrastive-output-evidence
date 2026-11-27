@@ -150,6 +150,7 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .python-token { color: #ade7d6; }
 .python-comment { color: #b6c5cb; }
 .audit-preview { padding: 0 0 16px; max-width: 46ch; color: var(--muted); font-size: 14px; }
+.audit-evidence:empty + .oversight-evidence[hidden] + .control-area { border-top: 0; padding-top: 0; }
 .audit-summary { margin-bottom: 12px; font-size: 13px; color: var(--muted); }
 .audit-probe { padding: 0 0 12px; border: 0; }
 .audit-probe .call-header { margin-bottom: 3px; }
