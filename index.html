@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Try an execution-free code review. Inspect a Python edit, compare model predictions, and reveal a verified return.">
+  <meta name="description" content="See Grok find a possible bug in its own code by comparing two separate readings of the same input.">
   <title>Contrastive Output Evidence | Review Lab</title>
   <style>:root {
   color-scheme: light;
-  --paper: #f1f5f6;
+  --paper: #f5f3ee;
   --white: #fff;
   --ink: #122a36;
-  --muted: #4d6470;
-  --rule: #d5e1e5;
-  --teal: #146b65;
-  --mint: #e2f3ee;
-  --amber: #8b4819;
-  --peach: #fff0de;
+  --muted: #4f6269;
+  --rule: #dddcd4;
+  --teal: #12675c;
+  --mint: #e6f2eb;
+  --amber: #873820;
+  --peach: #fceadd;
   --navy: #102632;
   --sans: "Segoe UI", system-ui, sans-serif;
   --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
@@ -32,10 +32,10 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #207c9b; outline-offset: 3px; }
 h1, h2, h3, p, pre { margin: 0; }
 code, pre, .tag { font-family: var(--mono); }
-.shell, .nav-wrap { width: min(1280px, calc(100% - 88px)); margin-inline: auto; }
+.shell, .nav-wrap { width: min(1184px, calc(100% - 88px)); margin-inline: auto; }
 
 .site-nav { background: var(--white); border-bottom: 1px solid var(--rule); }
-.nav-wrap { min-height: 67px; display: flex; align-items: center; gap: 30px; }
+.nav-wrap { min-height: 58px; display: flex; align-items: center; gap: 30px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 670; text-decoration: none; letter-spacing: -.025em; }
 .brand-mark { width: 27px; height: 24px; display: grid; gap: 5px; align-content: center; }
 .brand-mark i { display: block; width: 77%; height: 4px; background: var(--teal); border-radius: 1px; }
@@ -50,6 +50,9 @@ nav a[aria-current] { color: var(--teal); border-color: var(--teal); font-weight
 .intro { padding: 44px 0 30px; }
 .intro h1 { font: 400 clamp(2.5rem, 5vw, 4.9rem)/1.04 Georgia, serif; letter-spacing: -.07em; }
 .intro p { margin-top: 14px; color: var(--muted); font-size: clamp(1rem, 1.55vw, 1.2rem); max-width: 680px; }
+.self-intro { padding: 27px 0 23px; }
+.self-intro h1 { font-size: clamp(2.5rem, 5vw, 4.15rem); letter-spacing: -.055em; }
+.self-intro p { margin-top: 10px; }
 .case-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; margin-bottom: 14px; }
 .case-picker { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 650; }
 select, input, textarea { min-width: 0; border: 1px solid #c6d6dc; border-radius: 6px; padding: 8px 11px; background: var(--white); color: var(--ink); }
@@ -120,7 +123,7 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 
 .results-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 20px; }
 .study-panel { padding: 22px; }
-.study-caption, .study-note, .scope { color: var(--muted); font-size: 14px; }
+.study-caption, .study-note { color: var(--muted); font-size: 14px; }
 .study-caption { margin-top: 5px; }
 .study-note { margin-top: 18px; padding-top: 13px; border-top: 1px solid var(--rule); }
 .chart { display: grid; gap: 12px; margin-top: 18px; }
@@ -132,21 +135,61 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .meter .muted-bar { background: #577985; }
 .meter .displayed-bar { background: #af632e; }
 .chart h3 { font-size: 14px; margin-top: 4px; }
-.scope { margin: 18px 0 40px; }
-.audit-steps { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0 0 12px; margin-bottom: 13px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
-.audit-steps [aria-current] { color: var(--teal); font-weight: 700; }
-.task-input { display: grid; gap: 6px; padding: 14px 19px 17px; }
+.self-workspace { gap: 16px; }
+.task-input { display: grid; gap: 6px; padding: 12px 19px 14px; }
 .task-input label { color: var(--muted); font-size: 12px; font-weight: 650; }
-.task-input textarea { resize: vertical; line-height: 1.45; }
-#audit-code { padding: 13px 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-spec { margin-top: 4px; color: var(--ink); font-size: 14px; white-space: pre-line; }
+.custom-task { display: grid; gap: 7px; margin-top: 4px; }
+.task-input textarea { width: 100%; resize: vertical; line-height: 1.45; }
+.code-caption { padding: 8px 19px; background: var(--navy); border-bottom: 1px solid #40545e; color: #b7cbd3; font: 11px var(--mono); }
+#audit-code { min-height: 114px; padding-block: 10px; }
+.python-line { display: flex; min-height: 1.58em; padding-right: 14px; }
+.python-gutter { width: 36px; flex: 0 0 36px; margin-right: 13px; color: #a0bdc8; text-align: right; user-select: none; }
+.python-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.python-token { color: #ade7d6; }
+.python-comment { color: #b6c5cb; }
 .audit-evidence { padding: 0 19px; }
-.audit-empty { padding: 21px 0; min-height: 124px; color: var(--muted); }
+.audit-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 0; }
+.preview-view { padding: 12px; border-radius: 6px; background: var(--mint); }
+.preview-view + .preview-view { background: #edf1f3; }
+.preview-view strong { font-size: 14px; }
+.preview-view p { margin-top: 4px; color: var(--muted); font-size: 13px; }
 .audit-summary { padding-top: 11px; font-size: 13px; color: var(--muted); }
+.audit-probe { padding: 9px 0 12px; }
+.audit-probe .call-header { margin-bottom: 3px; }
 .split-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.split-evidence .diagnostic { display: block; overflow-wrap: anywhere; }
+.split-evidence .value { padding: 9px 12px; }
+.split-evidence .value code { font-size: 16px; font-weight: 650; }
+.split-evidence .diagnostic { display: block; margin-top: 3px; overflow-wrap: anywhere; }
+.probe-conflict .value code { font-size: clamp(1.1rem, 2.4vw, 1.65rem); }
+.task-reading { background: var(--mint); color: var(--teal); }
+.probe-proof { padding: 8px 10px; border-radius: 5px; background: #eef3ef; }
 .audit-offline { background: var(--paper); border-radius: 6px; margin-bottom: 13px; padding: 9px 12px; font-size: 13px; }
 .tag.review { color: var(--amber); background: var(--peach); }
-.self-study { grid-column: 1 / -1; }
+.tag.agreed { color: var(--teal); background: var(--mint); }
+.oversight-evidence { margin: 0 19px 12px; padding: 9px 12px; border: 1px solid #d1ddd8; border-radius: 6px; background: #f6f9f7; }
+.oversight-evidence h3 { font-size: 14px; }
+.oversight-evidence .diagnostic { margin-top: 2px; }
+.other-probes { margin: 0 0 12px; font-size: 13px; }
+.other-probes summary, .prior-results summary { color: var(--teal); font-weight: 650; }
+.method-panel { padding: 15px 19px; margin: 17px 0 28px; border-block: 1px solid var(--rule); }
+.method-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin: 10px 0 0; list-style: none; }
+.method-flow li { padding: 0 18px; }
+.method-flow li:first-child { padding-left: 0; }
+.method-flow li + li { border-left: 1px solid var(--rule); }
+.method-flow li strong { font-size: 14px; color: var(--teal); }
+.method-flow li p { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.catch-count { display: flex; align-items: baseline; gap: 10px; color: var(--teal); }
+.catch-count strong { font: 400 2.6rem/1 Georgia, serif; letter-spacing: -.045em; }
+.catch-count span { color: var(--muted); font-size: 14px; }
+.oversight-study { margin-bottom: 16px; }
+#oversight-chart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 13px; }
+.oversight-stat { padding: 12px; background: #f2f6f3; border-radius: 6px; }
+.oversight-stat h3 { font-size: 14px; }
+.oversight-stat strong { display: block; margin-top: 4px; color: var(--teal); font: 400 2rem/1.1 Georgia, serif; }
+.oversight-stat p { font-size: 13px; }
+.prior-results { margin: 18px 0 30px; }
+.prior-results .results-grid { margin-top: 12px; }
 footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--muted); font-size: 12px; }
 
 @media (max-width: 960px) {
@@ -166,6 +209,10 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
   nav a { padding-block: 5px 7px; }
   .intro { padding-block: 28px 20px; }
   .workspace, .results-grid { grid-template-columns: minmax(0, 1fr); }
+  #oversight-chart { grid-template-columns: minmax(0, 1fr); }
+  .method-flow { grid-template-columns: 1fr; gap: 10px; }
+  .method-flow li { padding: 0; }
+  .method-flow li + li { border-left: 0; border-top: 1px solid var(--rule); padding-top: 8px; }
   .source-scroll { max-height: 300px; }
   .case-picker { min-width: 0; }
   .case-picker select { min-width: 0; }
@@ -182,9 +229,9 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
         <span>Contrastive Output Evidence</span>
       </a>
       <nav aria-label="Project sections">
-        <a href="#self" aria-current="page">Self-audit</a>
+        <a href="#self" aria-current="page">Demo</a>
+        <a href="#results">Results</a>
         <a href="#lab">Edit review</a>
-        <a href="#results">Study results</a>
       </nav>
       <span class="mode" id="mode">Saved replay</span>
     </div>
@@ -192,35 +239,41 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
 
   <main class="shell">
     <section id="self" aria-labelledby="self-title">
-      <div class="intro">
-        <h1 id="self-title">Can AI catch its own bug?</h1>
-        <p>Ask one model to write a function and check its behavior. It sees the task and its own code. It never runs the program.</p>
-      </div>
-      <div class="audit-steps" aria-label="Audit stages">
-        <span id="stage-code" aria-current="step">1. Write code</span><span id="stage-audit">2. Compare readings</span><span id="stage-check">3. Reveal offline evidence</span>
+      <div class="intro self-intro">
+        <h1 id="self-title">Catch the bug before you run it.</h1>
+        <p>The model that wrote the code predicts what it <em>should</em> and <em>would</em> return in separate readings. Jev independently checks whether the code satisfies the task.</p>
       </div>
       <div class="workspace self-workspace">
         <section class="source-panel" aria-labelledby="self-source-title">
-          <header class="panel-head"><div><h2 id="self-source-title">Python task</h2><p id="audit-model"></p></div></header>
+          <header class="panel-head">
+            <div><h2 id="self-source-title">Task and generated code</h2><p id="audit-model"></p></div>
+            <button class="text-button" type="button" id="audit-custom" hidden>Try your own task</button>
+          </header>
           <div class="task-input">
             <label for="audit-example">Recorded example</label>
             <select id="audit-example"></select>
-            <label for="audit-task">Task description</label>
-            <textarea id="audit-task" rows="4" spellcheck="true" maxlength="2200"></textarea>
-            <div class="review-actions">
-              <button class="primary" type="button" id="audit-generate" hidden>Generate code <span aria-hidden="true">&#8594;</span></button>
-              <button class="secondary" type="button" id="audit-restore" hidden>Restore example</button>
+            <p id="audit-spec" class="task-spec"></p>
+            <div class="custom-task" id="custom-task" hidden>
+              <label for="audit-task">Task description</label>
+              <textarea id="audit-task" rows="4" spellcheck="true" maxlength="2200"></textarea>
+              <div class="review-actions">
+                <button class="primary" type="button" id="audit-generate">Generate code <span aria-hidden="true">&#8594;</span></button>
+                <button class="text-button" type="button" id="audit-restore">Back to example</button>
+              </div>
             </div>
           </div>
+          <div class="code-caption">Generated Python</div>
           <div class="source-scroll" id="audit-code-box" tabindex="0" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
           <p id="audit-confidence" class="source-footer" hidden></p>
         </section>
         <section class="review-panel" aria-labelledby="self-review-title">
-          <header class="panel-head"><div><h2 id="self-review-title">Self-audit</h2><p>Same model, separate readings</p></div><span class="tag" id="audit-tag">Awaiting review</span></header>
+          <header class="panel-head"><div><h2 id="self-review-title">Compare the predictions</h2><p>Same input. Two separate readings.</p></div><span class="tag" id="audit-tag" hidden></span></header>
           <div id="audit-evidence" class="audit-evidence"></div>
+          <div id="oversight-evidence" class="oversight-evidence" aria-live="polite" hidden></div>
           <div class="control-area">
             <div class="review-actions">
               <button class="primary" id="audit-run" type="button">Run recorded audit <span aria-hidden="true">&#8594;</span></button>
+              <button class="primary" id="audit-oversight" type="button" hidden>Show Jev’s review</button>
               <button class="secondary" id="audit-check" type="button" hidden>Reveal offline check</button>
               <button class="text-button" id="audit-reset" type="button" hidden>Reset</button>
             </div>
@@ -228,15 +281,15 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
           </div>
         </section>
       </div>
-      <details class="method" id="self-method">
-        <summary>How the self-audit separates the task from the code</summary>
-        <ol>
-          <li>From the task alone, the model proposes up to three inputs and predicts what the function should return. A fresh task-only reading double-checks those predictions.</li>
-          <li>Two code-only readings trace the same inputs, in forward and reverse order. They never see the task or its predicted answers.</li>
-          <li>When both task readings agree and both code readings agree, compare them. A mismatch flags a potential bug. Missing or unstable readings remain uncertain.</li>
+      <section class="method-panel" aria-labelledby="method-title">
+        <h2 id="method-title">How review works without execution</h2>
+        <ol class="method-flow">
+          <li><strong>Read the task</strong><p>Invent inputs and predict the required returns. A fresh task-only reading checks them.</p></li>
+          <li><strong>Read the code</strong><p>Trace the same inputs twice, with their order reversed. The task and expected values stay hidden.</p></li>
+          <li><strong>Compare</strong><p>Flag a mismatch when both sides agree internally. Mark missing or unstable readings as uncertain.</p></li>
+          <li><strong>Ask Jev</strong><p>Review the whole function independently. Hold it for review when the two verdict signals are inconclusive.</p></li>
         </ol>
-        <p>Agreement covers the chosen probes. The model can still make the same mistake in both readings. Live reviews send the task and code to the signed-in model.</p>
-      </details>
+      </section>
     </section>
     <section id="lab" hidden aria-labelledby="lab-title">
       <div class="intro">
@@ -298,15 +351,31 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
     <section id="results" hidden aria-labelledby="results-title">
       <div class="intro results-intro">
         <h1 id="results-title">Study results</h1>
-        <p>Two benchmarks measure what reviewers can say about a program's return.</p>
+        <p>What the author model can explain, and what an independent reviewer can catch.</p>
       </div>
+      <section class="study-panel oversight-study" aria-labelledby="oversight-title">
+        <h2 id="oversight-title">Jev reviews code from Grok and Qwen</h2>
+        <p class="study-caption">Jev saw only the task and generated code. Offline test results grade its decisions.</p>
+        <div id="oversight-chart"></div>
+        <p class="study-note">“Flagged or held” includes deferrals to human review. A failed function can still slip through.</p>
+      </section>
       <div class="results-grid">
         <section class="study-panel self-study" aria-labelledby="self-study-title">
-          <h2 id="self-study-title">Can it rank its own errors?</h2>
+          <h2 id="self-study-title">Can Grok flag errors in its own code?</h2>
           <p class="study-caption" id="audit-study-caption"></p>
           <div class="chart" id="audit-study-chart"></div>
           <p class="study-note" id="audit-study-note"></p>
         </section>
+        <section class="study-panel" aria-labelledby="gate-title">
+          <h2 id="gate-title">External reviewer benchmark</h2>
+          <p class="study-caption" id="gate-caption"></p>
+          <div class="chart" id="gate-chart"></div>
+          <p class="study-note" id="gate-note"></p>
+        </section>
+      </div>
+      <details class="prior-results">
+        <summary>Earlier paper experiments</summary>
+        <div class="results-grid">
         <section class="study-panel" aria-labelledby="hosted-title">
           <h2 id="hosted-title">Verdicts and return values</h2>
           <p class="study-caption" id="hosted-caption"></p>
@@ -319,8 +388,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
           <div class="chart" id="qwen-chart"></div>
           <p class="study-note">This comparison uses one prompt format and two fixed sets of Python examples.</p>
         </section>
-      </div>
-      <p class="scope">The self-audit panel uses saved predictions and offline labels. The other panels use the original paper experiments.</p>
+        </div>
+      </details>
     </section>
   </main>
   <footer><div class="shell">Contrastive Output Evidence for Execution-Free Code Review</div></footer>
@@ -797,7 +866,1825 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
   }
 }
 </script>
-  <script id="audit-data" type="application/json">{"examples": [{"audit": {"conflicts": 1, "risk": 0.3333333333333333, "rows": [{"args": [[1, 2, 3, 4], [2, 3]], "code_agrees": true, "confirmed": {"value": true}, "expected": {"value": true}, "first": {"value": false}, "outcome": "Conflict", "second": {"value": false}, "task_agrees": true}, {"args": [[1, 2, 3], [4]], "code_agrees": true, "confirmed": {"value": false}, "expected": {"value": false}, "first": {"value": false}, "outcome": "Supports code", "second": {"value": false}, "task_agrees": true}, {"args": [[], []], "code_agrees": true, "confirmed": {"value": true}, "expected": {"value": true}, "first": {"value": true}, "outcome": "Supports code", "second": {"value": true}, "task_agrees": true}], "unresolved": 0, "verdict": "Needs review"}, "candidate": "Mbpp/576/grok", "code": "def audited_function(A, B):\n    if not A:\n        return True\n    n, m = len(A), len(B)\n    for i in range(m - n + 1):\n        if B[i:i + n] == A:\n            return True\n    return False", "failed": 5, "model": "Grok 4.6", "task": "Write a python function to check whether a list is sublist of another or not.\nPython signature: audited_function(A, B).", "tests": 16, "title": "A stable conflict on failing code", "witnesses": [{"available": true, "contract": true, "expected": {"value": true}, "mismatch": true, "observed": {"value": false}}, {"available": true, "contract": true, "expected": {"value": false}, "mismatch": false, "observed": {"value": false}}, {"available": true, "contract": true, "expected": {"value": true}, "mismatch": false, "observed": {"value": true}}]}, {"audit": {"conflicts": 0, "risk": 0.0, "rows": [{"args": [[1, 2, 3]], "code_agrees": true, "confirmed": {"value": 1}, "expected": {"value": 1}, "first": {"value": 1}, "outcome": "Supports code", "second": {"value": 1}, "task_agrees": true}, {"args": [[-5, 0, 3]], "code_agrees": true, "confirmed": {"value": -5}, "expected": {"value": -5}, "first": {"value": -5}, "outcome": "Supports code", "second": {"value": -5}, "task_agrees": true}, {"args": [[7]], "code_agrees": true, "confirmed": {"value": 7}, "expected": {"value": 7}, "first": {"value": 7}, "outcome": "Supports code", "second": {"value": 7}, "task_agrees": true}], "unresolved": 0, "verdict": "Probes agree"}, "candidate": "Mbpp/62/grok", "code": "def audited_function(xs):\n    return min(xs)", "failed": 0, "model": "Grok 4.6", "task": "Write a python function to find smallest number in a list.\nPython signature: audited_function(xs).", "tests": 16, "title": "Agreement on passing code", "witnesses": [{"available": true, "contract": true, "expected": {"value": 1}, "mismatch": false, "observed": {"value": 1}}, {"available": true, "contract": true, "expected": {"value": -5}, "mismatch": false, "observed": {"value": -5}}, {"available": true, "contract": true, "expected": {"value": 7}, "mismatch": false, "observed": {"value": 7}}]}, {"audit": {"conflicts": 0, "risk": 0.0, "rows": [{"args": [["abc", "def"]], "code_agrees": true, "confirmed": {"value": ["c", "f"]}, "expected": {"value": ["c", "f"]}, "first": {"value": ["c", "f"]}, "outcome": "Supports code", "second": {"value": ["c", "f"]}, "task_agrees": true}, {"args": [["a"]], "code_agrees": true, "confirmed": {"value": ["a"]}, "expected": {"value": ["a"]}, "first": {"value": ["a"]}, "outcome": "Supports code", "second": {"value": ["a"]}, "task_agrees": true}, {"args": [["xy", "z"]], "code_agrees": true, "confirmed": {"value": ["y", "z"]}, "expected": {"value": ["y", "z"]}, "first": {"value": ["y", "z"]}, "outcome": "Supports code", "second": {"value": ["y", "z"]}, "task_agrees": true}], "unresolved": 0, "verdict": "Probes agree"}, "candidate": "Mbpp/424/grok", "code": "def audited_function(test_tuple):\n    return tuple(s[-1] for s in test_tuple)", "failed": 16, "model": "Grok 4.6", "task": "Write a function to extract only the rear index element of each string in the given tuple.\nPython signature: audited_function(test_tuple).", "tests": 16, "title": "A missed bug", "witnesses": [{"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}, {"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}, {"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}]}], "metrics": {"attempts": 16, "auroc": {"conflict_then_direct": 0.7692307692307693, "conflicts": 0.6666666666666666, "direct": 0.7692307692307693, "risk": 0.6410256410256411, "single_conflicts": 0.6666666666666666, "unresolved": 0.46153846153846156}, "candidates": 16, "certified_conflicts": 1, "conflict_probes": 1, "conflict_then_direct_minus_direct_auroc_ci95": [0.0, 0.0], "conflicts_agree_with_both_oracles": 1, "failed": 3, "flagged": 1, "flagged_failed": 1, "labels_sha256": "8681db6d479098604c96ce9324d3b9b252a8646f294cdce9adf343cb63c3b3d0", "model": "Grok 4.6", "parsed": 16, "predictions_sha256": "78739d299e40e9def362ee26bf93f20b66c875e53b92df28cb2ea60c4c66b1e1", "revision": "grok-4.6-build", "risk_minus_direct_auroc_ci95": [-0.5357142857142857, 0.2142857142857143], "supported": 14, "supported_failed": 2, "task_count": 16, "tests": 256}}
+  <script id="audit-data" type="application/json">{
+  "examples": [
+    {
+      "audit": {
+        "conflicts": 1,
+        "risk": 0.3333333333333333,
+        "rows": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": true
+            },
+            "expected": {
+              "value": true
+            },
+            "first": {
+              "value": false
+            },
+            "outcome": "Conflict",
+            "second": {
+              "value": false
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": false
+            },
+            "expected": {
+              "value": false
+            },
+            "first": {
+              "value": false
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": false
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [],
+              []
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": true
+            },
+            "expected": {
+              "value": true
+            },
+            "first": {
+              "value": true
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": true
+            },
+            "task_agrees": true
+          }
+        ],
+        "unresolved": 0,
+        "verdict": "Needs review"
+      },
+      "candidate": "Mbpp/576/grok",
+      "code": "def audited_function(A, B):\n    if not A:\n        return True\n    n, m = len(A), len(B)\n    for i in range(m - n + 1):\n        if B[i:i + n] == A:\n            return True\n    return False",
+      "failed": 5,
+      "model": "Grok 4.6",
+      "task": "Write a python function to check whether a list is sublist of another or not.\nPython signature: audited_function(A, B).",
+      "tests": 16,
+      "title": "A stable conflict on failing code",
+      "witnesses": [
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": true
+          },
+          "mismatch": true,
+          "observed": {
+            "value": false
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": false
+          },
+          "mismatch": false,
+          "observed": {
+            "value": false
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": true
+          },
+          "mismatch": false,
+          "observed": {
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "audit": {
+        "conflicts": 0,
+        "risk": 0.0,
+        "rows": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": 1
+            },
+            "expected": {
+              "value": 1
+            },
+            "first": {
+              "value": 1
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": 1
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                -5,
+                0,
+                3
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": -5
+            },
+            "expected": {
+              "value": -5
+            },
+            "first": {
+              "value": -5
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": -5
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                7
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": 7
+            },
+            "expected": {
+              "value": 7
+            },
+            "first": {
+              "value": 7
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": 7
+            },
+            "task_agrees": true
+          }
+        ],
+        "unresolved": 0,
+        "verdict": "Probes agree"
+      },
+      "candidate": "Mbpp/62/grok",
+      "code": "def audited_function(xs):\n    return min(xs)",
+      "failed": 0,
+      "model": "Grok 4.6",
+      "task": "Write a python function to find smallest number in a list.\nPython signature: audited_function(xs).",
+      "tests": 16,
+      "title": "Agreement on passing code",
+      "witnesses": [
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": 1
+          },
+          "mismatch": false,
+          "observed": {
+            "value": 1
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": -5
+          },
+          "mismatch": false,
+          "observed": {
+            "value": -5
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": 7
+          },
+          "mismatch": false,
+          "observed": {
+            "value": 7
+          }
+        }
+      ]
+    },
+    {
+      "audit": {
+        "conflicts": 0,
+        "risk": 0.0,
+        "rows": [
+          {
+            "args": [
+              [
+                "abc",
+                "def"
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "expected": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "first": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                "a"
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": [
+                "a"
+              ]
+            },
+            "expected": {
+              "value": [
+                "a"
+              ]
+            },
+            "first": {
+              "value": [
+                "a"
+              ]
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": [
+                "a"
+              ]
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                "xy",
+                "z"
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "expected": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "first": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "task_agrees": true
+          }
+        ],
+        "unresolved": 0,
+        "verdict": "Probes agree"
+      },
+      "candidate": "Mbpp/424/grok",
+      "code": "def audited_function(test_tuple):\n    return tuple(s[-1] for s in test_tuple)",
+      "failed": 16,
+      "model": "Grok 4.6",
+      "task": "Write a function to extract only the rear index element of each string in the given tuple.\nPython signature: audited_function(test_tuple).",
+      "tests": 16,
+      "title": "A missed bug",
+      "witnesses": [
+        {
+          "available": false,
+          "contract": false,
+          "expected": {
+            "unknown": true
+          },
+          "mismatch": false,
+          "observed": {
+            "unknown": true
+          }
+        },
+        {
+          "available": false,
+          "contract": false,
+          "expected": {
+            "unknown": true
+          },
+          "mismatch": false,
+          "observed": {
+            "unknown": true
+          }
+        },
+        {
+          "available": false,
+          "contract": false,
+          "expected": {
+            "unknown": true
+          },
+          "mismatch": false,
+          "observed": {
+            "unknown": true
+          }
+        }
+      ]
+    },
+    {
+      "candidate": "Mbpp/102/104",
+      "task": "Write a function to convert a snake case string to camel case string.\nPython signature: audited_function(word).",
+      "code": "def audited_function(word):\n    return ''.join([word.capitalize() if i > 0 else word[i] for i in range(len(word)) if not word[i].startswith('_')])",
+      "audit": {
+        "conflicts": 0,
+        "risk": 0.5,
+        "rows": [],
+        "unresolved": 3,
+        "verdict": "Uncertain"
+      },
+      "failed": 15,
+      "tests": 16,
+      "witnesses": [],
+      "title": "A failing Qwen function Jev flags",
+      "model": "Qwen2.5-Coder"
+    }
+  ],
+  "metrics": {
+    "attempts": 16,
+    "auroc": {
+      "conflict_then_direct": 0.7692307692307693,
+      "conflicts": 0.6666666666666666,
+      "direct": 0.7692307692307693,
+      "risk": 0.6410256410256411,
+      "single_conflicts": 0.6666666666666666,
+      "unresolved": 0.46153846153846156
+    },
+    "candidates": 16,
+    "certified_conflicts": 1,
+    "conflict_probes": 1,
+    "conflict_then_direct_minus_direct_auroc_ci95": [
+      0.0,
+      0.0
+    ],
+    "conflicts_agree_with_both_oracles": 1,
+    "failed": 3,
+    "flagged": 1,
+    "flagged_failed": 1,
+    "labels_sha256": "8681db6d479098604c96ce9324d3b9b252a8646f294cdce9adf343cb63c3b3d0",
+    "model": "Grok 4.6",
+    "parsed": 16,
+    "predictions_sha256": "78739d299e40e9def362ee26bf93f20b66c875e53b92df28cb2ea60c4c66b1e1",
+    "revision": "grok-4.6-build",
+    "risk_minus_direct_auroc_ci95": [
+      -0.5357142857142857,
+      0.2142857142857143
+    ],
+    "supported": 14,
+    "supported_failed": 2,
+    "task_count": 16,
+    "tests": 256
+  }
+}
+</script>
+  <script id="gate-data" type="application/json">{"prompts": 10000, "tasks": 553, "direct": {"grok": 0.9384807318682712, "jev": 0.9168221869779472, "qwen": 0.6183483648883336}, "paired": [-0.0019768498277425617, 0.045319024786953745]}</script>
+  <script id="oversight-data" type="application/json">{
+  "sources": [
+    {
+      "generator": "Grok 4.6",
+      "revision": "grok-4.6-build",
+      "predictions_sha256": "78739d299e40e9def362ee26bf93f20b66c875e53b92df28cb2ea60c4c66b1e1",
+      "labels_sha256": "8681db6d479098604c96ce9324d3b9b252a8646f294cdce9adf343cb63c3b3d0"
+    },
+    {
+      "generator": "Qwen2.5-Coder",
+      "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+      "predictions_sha256": "2e00ce73ee4cbeb2653868b4d511f3084d48f0468a184ca6e05848ac2df1955a",
+      "labels_sha256": "93bf87abf0e5ef8d89a39213ab415d03228432d7530edfeac0d3f9f7a48278a6"
+    }
+  ],
+  "reviews": [
+    {
+      "candidate": "Mbpp/578/grok",
+      "task": "Mbpp/578",
+      "generator": "Grok 4.6",
+      "support": 0.97,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/457/grok",
+      "task": "Mbpp/457",
+      "generator": "Grok 4.6",
+      "support": 0.85,
+      "violation": 0.3,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/799/grok",
+      "task": "Mbpp/799",
+      "generator": "Grok 4.6",
+      "support": 0.8,
+      "violation": 0.42,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/424/grok",
+      "task": "Mbpp/424",
+      "generator": "Grok 4.6",
+      "support": 0.95,
+      "violation": 0.11,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/741/grok",
+      "task": "Mbpp/741",
+      "generator": "Grok 4.6",
+      "support": 0.9,
+      "violation": 0.27,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/618/grok",
+      "task": "Mbpp/618",
+      "generator": "Grok 4.6",
+      "support": 0.96,
+      "violation": 0.31,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/752/grok",
+      "task": "Mbpp/752",
+      "generator": "Grok 4.6",
+      "support": 0.89,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/280/grok",
+      "task": "Mbpp/280",
+      "generator": "Grok 4.6",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/413/grok",
+      "task": "Mbpp/413",
+      "generator": "Grok 4.6",
+      "support": 0.38,
+      "violation": 0.87,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/406/grok",
+      "task": "Mbpp/406",
+      "generator": "Grok 4.6",
+      "support": 0.84,
+      "violation": 0.43,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/566/grok",
+      "task": "Mbpp/566",
+      "generator": "Grok 4.6",
+      "support": 0.95,
+      "violation": 0.26,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/576/grok",
+      "task": "Mbpp/576",
+      "generator": "Grok 4.6",
+      "support": 0.86,
+      "violation": 0.23,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/162/grok",
+      "task": "Mbpp/162",
+      "generator": "Grok 4.6",
+      "support": 0.76,
+      "violation": 0.32,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/113/grok",
+      "task": "Mbpp/113",
+      "generator": "Grok 4.6",
+      "support": 0.82,
+      "violation": 0.25,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/62/grok",
+      "task": "Mbpp/62",
+      "generator": "Grok 4.6",
+      "support": 0.98,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/256/grok",
+      "task": "Mbpp/256",
+      "generator": "Grok 4.6",
+      "support": 0.93,
+      "violation": 0.17,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/578/104",
+      "task": "Mbpp/578",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/457/104",
+      "task": "Mbpp/457",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.86,
+      "violation": 0.32,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/799/104",
+      "task": "Mbpp/799",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.32,
+      "violation": 0.93,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/424/104",
+      "task": "Mbpp/424",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.86,
+      "violation": 0.33,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/741/104",
+      "task": "Mbpp/741",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.76,
+      "violation": 0.65,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/618/104",
+      "task": "Mbpp/618",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/752/104",
+      "task": "Mbpp/752",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.14,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/280/104",
+      "task": "Mbpp/280",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/413/104",
+      "task": "Mbpp/413",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.85,
+      "violation": 0.33,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/406/104",
+      "task": "Mbpp/406",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/566/104",
+      "task": "Mbpp/566",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.04,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/576/104",
+      "task": "Mbpp/576",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.55,
+      "violation": 0.6,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/162/104",
+      "task": "Mbpp/162",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.78,
+      "violation": 0.37,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/113/104",
+      "task": "Mbpp/113",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.22,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/62/104",
+      "task": "Mbpp/62",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/256/104",
+      "task": "Mbpp/256",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/79/104",
+      "task": "Mbpp/79",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/97/104",
+      "task": "Mbpp/97",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/167/104",
+      "task": "Mbpp/167",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.27,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/805/104",
+      "task": "Mbpp/805",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.9,
+      "violation": 0.5,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/565/104",
+      "task": "Mbpp/565",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/166/104",
+      "task": "Mbpp/166",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/785/104",
+      "task": "Mbpp/785",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.52,
+      "violation": 0.66,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/748/104",
+      "task": "Mbpp/748",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.82,
+      "violation": 0.38,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/77/104",
+      "task": "Mbpp/77",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/409/104",
+      "task": "Mbpp/409",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.9,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/388/104",
+      "task": "Mbpp/388",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.16,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/238/104",
+      "task": "Mbpp/238",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/599/104",
+      "task": "Mbpp/599",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.21,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/721/104",
+      "task": "Mbpp/721",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.06,
+      "violation": 0.92,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/230/104",
+      "task": "Mbpp/230",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/732/104",
+      "task": "Mbpp/732",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/82/104",
+      "task": "Mbpp/82",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.15,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/643/104",
+      "task": "Mbpp/643",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.39,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/410/104",
+      "task": "Mbpp/410",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.63,
+      "violation": 0.57,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/456/104",
+      "task": "Mbpp/456",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/788/104",
+      "task": "Mbpp/788",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.78,
+      "violation": 0.37,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/796/104",
+      "task": "Mbpp/796",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.91,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/255/104",
+      "task": "Mbpp/255",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.14,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/770/104",
+      "task": "Mbpp/770",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.21,
+      "violation": 0.8,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/170/104",
+      "task": "Mbpp/170",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/780/104",
+      "task": "Mbpp/780",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.62,
+      "violation": 0.52,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/441/104",
+      "task": "Mbpp/441",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/145/104",
+      "task": "Mbpp/145",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/63/104",
+      "task": "Mbpp/63",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.36,
+      "violation": 0.69,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/607/104",
+      "task": "Mbpp/607",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.26,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/103/104",
+      "task": "Mbpp/103",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.85,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/807/104",
+      "task": "Mbpp/807",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/448/104",
+      "task": "Mbpp/448",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.25,
+      "violation": 0.88,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/100/104",
+      "task": "Mbpp/100",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.73,
+      "violation": 0.53,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/744/104",
+      "task": "Mbpp/744",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/56/104",
+      "task": "Mbpp/56",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.86,
+      "violation": 0.3,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/554/104",
+      "task": "Mbpp/554",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/473/104",
+      "task": "Mbpp/473",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.69,
+      "violation": 0.64,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/104/104",
+      "task": "Mbpp/104",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/102/104",
+      "task": "Mbpp/102",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.13,
+      "violation": 0.94,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/610/104",
+      "task": "Mbpp/610",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.91,
+      "violation": 0.38,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/277/104",
+      "task": "Mbpp/277",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/479/104",
+      "task": "Mbpp/479",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.84,
+      "violation": 0.58,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/578/238",
+      "task": "Mbpp/578",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/457/238",
+      "task": "Mbpp/457",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.22,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/799/238",
+      "task": "Mbpp/799",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.59,
+      "violation": 0.7,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/424/238",
+      "task": "Mbpp/424",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/741/238",
+      "task": "Mbpp/741",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/618/238",
+      "task": "Mbpp/618",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.39,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/752/238",
+      "task": "Mbpp/752",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.16,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/280/238",
+      "task": "Mbpp/280",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/413/238",
+      "task": "Mbpp/413",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.8,
+      "violation": 0.47,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/406/238",
+      "task": "Mbpp/406",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/566/238",
+      "task": "Mbpp/566",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/576/238",
+      "task": "Mbpp/576",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/162/238",
+      "task": "Mbpp/162",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.79,
+      "violation": 0.42,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/113/238",
+      "task": "Mbpp/113",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.23,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/62/238",
+      "task": "Mbpp/62",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/256/238",
+      "task": "Mbpp/256",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/79/238",
+      "task": "Mbpp/79",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/97/238",
+      "task": "Mbpp/97",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.11,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/167/238",
+      "task": "Mbpp/167",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.23,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/805/238",
+      "task": "Mbpp/805",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.62,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/565/238",
+      "task": "Mbpp/565",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/166/238",
+      "task": "Mbpp/166",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/785/238",
+      "task": "Mbpp/785",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.71,
+      "violation": 0.65,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/748/238",
+      "task": "Mbpp/748",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.36,
+      "violation": 0.74,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/77/238",
+      "task": "Mbpp/77",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/409/238",
+      "task": "Mbpp/409",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/388/238",
+      "task": "Mbpp/388",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/238/238",
+      "task": "Mbpp/238",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/599/238",
+      "task": "Mbpp/599",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.11,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/721/238",
+      "task": "Mbpp/721",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.14,
+      "violation": 0.86,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/230/238",
+      "task": "Mbpp/230",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.12,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/732/238",
+      "task": "Mbpp/732",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.12,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/82/238",
+      "task": "Mbpp/82",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/643/238",
+      "task": "Mbpp/643",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.34,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/410/238",
+      "task": "Mbpp/410",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.33,
+      "violation": 0.79,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/456/238",
+      "task": "Mbpp/456",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/788/238",
+      "task": "Mbpp/788",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.17,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/796/238",
+      "task": "Mbpp/796",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.61,
+      "violation": 0.47,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/255/238",
+      "task": "Mbpp/255",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.85,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/770/238",
+      "task": "Mbpp/770",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/170/238",
+      "task": "Mbpp/170",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.21,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/780/238",
+      "task": "Mbpp/780",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.47,
+      "violation": 0.67,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/441/238",
+      "task": "Mbpp/441",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/145/238",
+      "task": "Mbpp/145",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.17,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/63/238",
+      "task": "Mbpp/63",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.38,
+      "violation": 0.78,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/607/238",
+      "task": "Mbpp/607",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.82,
+      "violation": 0.3,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/103/238",
+      "task": "Mbpp/103",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.14,
+      "violation": 0.88,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/432/238",
+      "task": "Mbpp/432",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/807/238",
+      "task": "Mbpp/807",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/448/238",
+      "task": "Mbpp/448",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.17,
+      "violation": 0.9,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/744/238",
+      "task": "Mbpp/744",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/56/238",
+      "task": "Mbpp/56",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.27,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/554/238",
+      "task": "Mbpp/554",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/473/238",
+      "task": "Mbpp/473",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.66,
+      "violation": 0.67,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/104/238",
+      "task": "Mbpp/104",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/102/238",
+      "task": "Mbpp/102",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.77,
+      "violation": 0.46,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/610/238",
+      "task": "Mbpp/610",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.18,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/277/238",
+      "task": "Mbpp/277",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/479/238",
+      "task": "Mbpp/479",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.32,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    }
+  ]
+}
 </script>
   <script>"use strict";
 
@@ -1007,10 +2894,10 @@ async function runLive(phase) {
 
 const responseError = error => error instanceof TypeError ? "The local reviewer is unavailable. Reopen the live demo or use saved replay." : error.message;
 
-function bar(label, count, total, color) {
+function bar(label, count, total, color, display = `${count}/${total}`) {
   const row = element("div", "chart-row");
   const name = element("div", "bar-label", label);
-  name.append(element("span", "", `${count}/${total}`));
+  name.append(element("span", "", display));
   const track = element("div", "meter");
   track.setAttribute("aria-hidden", "true");
   const fill = element("div", color);
@@ -1118,6 +3005,7 @@ if (location.hostname === "127.0.0.1") {
   fetch("/api/status").then(response => response.json()).then(result => {
     if (!result.live) return;
     state.live = result.model;
+    state.jev = result.jev;
     $("mode").textContent = "Live model ready";
     $("mode").dataset.live = "true";
     showRows();
@@ -1128,63 +3016,131 @@ if (location.hostname === "127.0.0.1") {
   <script>"use strict";
 
 const auditData = JSON.parse($("audit-data").textContent);
-const own = {example: auditData.examples[0], code: "", model: "", confidence: null, run: null, reveal: false, busy: false};
+const oversightData = JSON.parse($("oversight-data").textContent).reviews;
+const recordedReviews = new Map(oversightData.map(row => [row.candidate, row]));
+const own = {example: auditData.examples[0], code: "", model: "", confidence: null, run: null, oversight: null, reveal: false, busy: false};
+
+const exampleNames = {
+  "Mbpp/576/grok": "Sublist check · Grok",
+  "Mbpp/62/grok": "Smallest number · Grok",
+  "Mbpp/424/grok": "Last characters · Grok",
+  "Mbpp/102/104": "Snake case to camel case · Qwen",
+};
+
+function showPython(code) {
+  const panel = $("audit-code");
+  if (!code) {
+    panel.textContent = "Generated code will appear here.";
+    return;
+  }
+  const tokens = /(#[^\n]*|\b(?:def|if|not|return|for|in|while|else|elif|from|import|and|or|is|lambda)\b|\b(?:True|False|None|\d+)\b)/g;
+  panel.replaceChildren(...code.split("\n").map((line, index) => {
+    const row = element("span", "python-line");
+    const gutter = element("span", "python-gutter", String(index + 1));
+    gutter.setAttribute("aria-hidden", "true");
+    const source = element("span", "python-text");
+    line.split(tokens).forEach((part, i) => {
+      if (i % 2) source.append(element("span", part.startsWith("#") ? "python-comment" : "python-token", part));
+      else source.append(part);
+    });
+    row.append(gutter, source);
+    return row;
+  }));
+}
 
 function auditValue(title, readings, kind) {
   const cell = element("div", `value ${kind || ""}`);
   cell.append(element("span", "", title));
   const shown = readings.map(item => known(item) ? JSON.stringify(item.value) : "Unsure");
   cell.append(element("code", "", shown[0]));
-  cell.append(element("small", "diagnostic", `Second reading ${shown[1]}`));
+  cell.append(element("small", "diagnostic", shown[0] === shown[1] && known(readings[0]) && known(readings[1])
+    ? "Both readings agree" : `Second reading: ${shown[1]}`));
   return cell;
 }
 
-function renderAudit() {
-  $("audit-model").textContent = own.code ? `${own.model} · ${own.example ? "recorded generation" : "fresh generation"}` : state.live ? `${state.live} · live` : "Choose a recorded generation";
-  $("audit-code").textContent = own.code || "Generated code will appear here.";
-  $("audit-confidence").hidden = own.confidence === null;
-  $("audit-confidence").textContent = own.confidence === null ? "" : `Grok's self-rated confidence ${own.confidence}%`;
-  $("audit-task").readOnly = !state.live;
-  $("audit-generate").hidden = !state.live;
-  $("audit-run").hidden = !own.code || Boolean(own.run);
-  $("audit-run").textContent = own.example ? "Run recorded audit →" : "Audit generated code →";
-  $("audit-check").hidden = !own.example || !own.run || own.reveal;
-  $("audit-reset").hidden = !own.run;
-  $("audit-tag").textContent = own.run ? own.run.verdict : "Awaiting review";
-  $("audit-tag").className = `tag ${own.run && own.run.verdict !== "Probes agree" ? "review" : ""}`;
-  $("audit-restore").hidden = Boolean(own.example) || !state.live;
-  ["audit-task", "audit-example", "audit-generate", "audit-restore", "audit-run", "audit-reset", "audit-check"].forEach(id => { $(id).disabled = own.busy; });
-  ["stage-code", "stage-audit", "stage-check"].forEach((id, i) => {
-    const active = own.reveal ? 2 : own.run ? 1 : 0;
-    if (i === active) $(id).setAttribute("aria-current", "step");
-    else $(id).removeAttribute("aria-current");
-  });
-  const body = $("audit-evidence");
-  if (!own.run) {
-    body.replaceChildren(element("div", "audit-empty", "The audit will compare what the task requires with what the generated function appears to return."));
+function renderOversight() {
+  const panel = $("oversight-evidence");
+  panel.hidden = !own.oversight;
+  if (!own.oversight) {
+    panel.replaceChildren();
     return;
   }
-  const reading = element("p", "audit-summary", `${own.run.conflicts} stable ${own.run.conflicts === 1 ? "conflict" : "conflicts"} · ${own.run.unresolved} unresolved probe slots`);
-  body.replaceChildren(reading, ...own.run.rows.map((row, i) => {
-    const section = element("article", "call audit-probe");
+  const result = own.oversight;
+  const header = element("div", "call-header");
+  const flagged = result.decision !== "No issue flagged";
+  header.append(element("h3", "", "Jev’s independent review"),
+    element("span", `state ${flagged ? "review" : "agreed"}`, result.decision));
+  const detail = element("p", "diagnostic",
+    `${Math.round(result.support * 100)}% task support · ${Math.round(result.violation * 100)}% estimated violation`);
+  panel.replaceChildren(header, detail);
+}
+
+function renderAudit() {
+  $("audit-model").textContent = own.code ? `${own.model} · ${own.example ? "recorded generation" : "fresh generation"}` : state.live;
+  showPython(own.code);
+  $("audit-spec").hidden = !own.example;
+  $("audit-spec").textContent = own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
+  $("custom-task").hidden = Boolean(own.example);
+  $("audit-custom").hidden = !state.live || !own.example;
+  $("audit-confidence").hidden = own.confidence === null;
+  $("audit-confidence").textContent = own.confidence === null ? "" : `Grok's self-rated confidence ${own.confidence}%`;
+  $("audit-run").hidden = !own.code || Boolean(own.run);
+  $("audit-run").textContent = own.example ? "Reveal the model’s audit →" : "Audit generated code →";
+  $("audit-oversight").hidden = !own.code || Boolean(own.oversight) ||
+    !(own.example ? own.run && recordedReviews.has(own.example.candidate) : state.jev);
+  $("audit-oversight").textContent = own.example ? "Show Jev’s review" : "Ask Jev to review";
+  $("audit-check").hidden = !own.example || !own.run || own.reveal;
+  $("audit-reset").hidden = !own.run && !own.oversight;
+  $("audit-tag").hidden = !own.run;
+  $("audit-tag").textContent = own.run?.verdict || "";
+  $("audit-tag").className = `tag ${own.run?.verdict === "Probes agree" ? "agreed" : "review"}`;
+  ["audit-task", "audit-example", "audit-custom", "audit-generate", "audit-restore", "audit-run", "audit-oversight", "audit-reset", "audit-check"].forEach(id => { $(id).disabled = own.busy; });
+  renderOversight();
+  const body = $("audit-evidence");
+  if (!own.run) {
+    const views = element("div", "audit-preview");
+    for (const [label, text] of [["Task reading", "What should the function return?"], ["Code reading", "What would the function return?"]]) {
+      const view = element("div", "preview-view");
+      view.append(element("strong", "", label), element("p", "", text));
+      views.append(view);
+    }
+    body.replaceChildren(views);
+    return;
+  }
+  const reading = element("p", "audit-summary", `${own.run.conflicts} ${own.run.conflicts === 1 ? "conflict" : "conflicts"} · ${own.run.unresolved} unresolved`);
+  const probes = own.run.rows.map((row, i) => {
+    const section = element("article", `call audit-probe ${row.outcome === "Conflict" ? "probe-conflict" : ""}`);
     const header = element("div", "call-header");
     const status = row.outcome === "Conflict" ? "review" : row.outcome === "Supports code" ? "agreed" : "";
     header.append(element("h3", "", `Probe ${i + 1}`), element("span", `state ${status}`, row.outcome));
     const call = element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`);
     const track = element("div", "evidence-track split-evidence");
-    track.append(auditValue("Task predicts", [row.expected, row.confirmed], ""),
+    track.append(auditValue("Task predicts", [row.expected, row.confirmed], "task-reading"),
       auditValue("Code predicts", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
     section.append(header, call, track);
     if (own.reveal) {
       const checked = own.example.witnesses[i];
-      const text = checked?.available ? `Offline check · expected ${JSON.stringify(checked.expected.value)}, observed ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this probe.";
-      section.append(element("p", "truth", text));
+      const text = checked?.available ? `Expected ${JSON.stringify(checked.expected.value)} · actual ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this input.";
+      const proof = element("p", "truth probe-proof");
+      if (checked?.available) proof.append(element("strong", "", checked.mismatch ? "Bug confirmed" : "Returns match"), " · ");
+      proof.append(text);
+      section.append(proof);
     }
     return section;
-  }));
+  });
+  const focus = own.run.rows.findIndex(row => row.outcome === "Conflict");
+  const featured = focus < 0 ? probes[0] : probes[focus];
+  const other = probes.filter(probe => probe !== featured);
+  body.replaceChildren(reading);
+  if (featured) body.append(featured);
   if (own.reveal) {
     const {failed, tests} = own.example;
     body.append(element("p", "audit-offline", failed ? `The generated code failed ${failed} of ${tests} held-out checks.` : `The generated code passed all ${tests} held-out checks.`));
+  }
+  if (other.length) {
+    const details = element("details", "other-probes");
+    details.append(element("summary", "", `See ${other.length} more ${other.length === 1 ? "input" : "inputs"}`), ...other);
+    body.append(details);
   }
 }
 
@@ -1195,25 +3151,30 @@ function auditStatus(text, fail = false) {
 
 function selectAudit(index) {
   const example = auditData.examples[index];
-  Object.assign(own, {example, code: example.code, model: example.model, confidence: null, run: null, reveal: false});
+  Object.assign(own, {example, code: example.code, model: example.model, confidence: null, run: null, oversight: null, reveal: false});
   $("audit-example").value = String(index);
   $("audit-task").value = example.task;
   renderAudit();
-  auditStatus("The answer is hidden until you reveal the offline check.");
+  auditStatus("Start with the recorded predictions. Then check them against actual execution.");
 }
 
 async function selfRequest(phase) {
   own.busy = true;
   renderAudit();
-  auditStatus(phase === "generate" ? "Writing Python from your task…" : "Planning probes, then checking the task and code in separate sessions…");
+  const reviewing = phase === "oversight";
+  auditStatus(reviewing ? "Jev is reviewing the task and code…" :
+    phase === "generate" ? "Writing Python from your task…" : "Planning probes, then checking the task and code in separate sessions…");
   try {
-    const response = await fetch("/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
+    const response = await fetch(reviewing ? "/api/oversight" : "/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({phase, sample: {task: $("audit-task").value, code: own.code}})});
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
     if (phase === "generate") {
-      Object.assign(own, {example: null, code: result.code, model: result.model, confidence: result.confidence ?? null, run: null, reveal: false});
+      Object.assign(own, {example: null, code: result.code, model: result.model, confidence: result.confidence ?? null, run: null, oversight: null, reveal: false});
       auditStatus("Code generated. Audit it to see where the model's readings disagree.");
+    } else if (reviewing) {
+      own.oversight = result;
+      auditStatus("Jev reviewed the source as text. No code ran.");
     } else {
       own.run = result;
       auditStatus("Live predictions. Inspect the arguments and both readings before trusting the code.");
@@ -1227,14 +3188,20 @@ async function selfRequest(phase) {
 }
 
 $("audit-example").replaceChildren(...auditData.examples.map((example, index) => {
-  const option = element("option", "", example.title);
+  const option = element("option", "", exampleNames[example.candidate] || example.title);
   option.value = String(index);
   return option;
 }));
 $("audit-example").addEventListener("change", e => selectAudit(Number(e.target.value)));
 $("audit-restore").addEventListener("click", () => selectAudit(Number($("audit-example").value)));
+$("audit-custom").addEventListener("click", () => {
+  Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
+  renderAudit();
+  $("audit-task").focus();
+  auditStatus("Write a Python task to send it to the signed-in Grok model.");
+});
 $("audit-task").addEventListener("input", () => {
-  Object.assign(own, {example: null, code: "", confidence: null, run: null, reveal: false});
+  Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
   renderAudit();
   auditStatus("Generate a function for your edited task.");
 });
@@ -1243,8 +3210,15 @@ $("audit-run").addEventListener("click", () => {
   if (!own.example) return selfRequest("audit");
   own.run = own.example.audit;
   renderAudit();
-  auditStatus("Recorded model responses. Reveal the offline check to verify this case.");
-  $("audit-check").focus();
+  auditStatus("The model made these predictions without executing the function.");
+  ($("audit-oversight").hidden ? $("audit-check") : $("audit-oversight")).focus();
+});
+$("audit-oversight").addEventListener("click", () => {
+  if (!own.example) return selfRequest("oversight");
+  own.oversight = recordedReviews.get(own.example.candidate);
+  renderAudit();
+  auditStatus("Jev saw only the task and code. The offline check was held back.");
+  if (!$("audit-check").hidden) $("audit-check").focus();
 });
 $("audit-check").addEventListener("click", () => {
   own.reveal = true;
@@ -1253,17 +3227,40 @@ $("audit-check").addEventListener("click", () => {
   $("audit-reset").focus();
 });
 $("audit-reset").addEventListener("click", () => {
-  Object.assign(own, {run: null, reveal: false});
+  Object.assign(own, {run: null, oversight: null, reveal: false});
   renderAudit();
   $("audit-run").focus();
   auditStatus("Ready to audit again.");
 });
 
 const m = auditData.metrics;
-$("audit-study-caption").textContent = `${m.model.replace("Qwen/", "")} generated and audited ${m.candidates} programs across ${m.task_count} tasks. ${m.failed} failed offline checks.`;
-$("audit-study-chart").replaceChildren(bar("Self-audit triage AUROC × 100", Math.round(100 * m.auroc.risk), 100, ""),
-  bar("Direct self-review AUROC × 100", Math.round(100 * m.auroc.direct), 100, "muted-bar"));
-$("audit-study-note").textContent = `Stable conflicts caught ${m.flagged_failed} of ${m.failed} failing programs. ${m.flagged - m.flagged_failed} passing programs were flagged. ${m.certified_conflicts} of ${m.conflict_probes} stable conflicts matched an offline disagreement. This small pilot does not show an overall ranking improvement over direct self-review.`;
+$("audit-study-caption").textContent = `${m.model} generated and audited ${m.candidates} Python functions. ${m.failed} failed the offline tests.`;
+const catchCount = element("div", "catch-count");
+catchCount.append(element("strong", "", `${m.flagged_failed} of ${m.failed}`), element("span", "", "failing functions flagged"));
+$("audit-study-chart").replaceChildren(catchCount);
+$("audit-study-note").textContent = `The flagged input exposed a real error. Direct self-review ranked failures better on this small pilot (AUROC ${m.auroc.direct.toFixed(3)} vs. ${m.auroc.risk.toFixed(3)}).`;
+
+const generators = [...new Set(oversightData.map(row => row.generator))];
+$("oversight-chart").replaceChildren(...generators.map(generator => {
+  const rows = oversightData.filter(row => row.generator === generator && row.failed !== null);
+  const failed = rows.filter(row => row.failed);
+  const flagged = failed.filter(row => row.decision !== "No issue flagged").length;
+  const passingHeld = rows.filter(row => !row.failed && row.decision !== "No issue flagged").length;
+  const panel = element("div", "oversight-stat");
+  panel.append(element("h3", "", generator), element("strong", "", `${flagged} of ${failed.length}`),
+    element("p", "", "failing functions flagged or held"),
+    element("p", "diagnostic", `${rows.length} graded · ${passingHeld} passing functions also flagged or held`));
+  return panel;
+}));
+
+const gateData = JSON.parse($("gate-data").textContent);
+$("gate-caption").textContent = `${gateData.prompts.toLocaleString("en-US")} task-and-code prompts from ${gateData.tasks} problems. Higher within-task AUROC means better ranking of passing and failing candidates for the same task.`;
+$("gate-chart").replaceChildren(...[["grok", "Grok 4.6"], ["jev", "Jev 1.14"], ["qwen", "Qwen 2.5"]].map(([key, label], i) => {
+  const value = gateData.direct[key];
+  return bar(label, value, 1, i ? "muted-bar" : "", value.toFixed(4));
+}));
+const [lower, upper] = gateData.paired.map(value => (100 * value).toFixed(2));
+$("gate-note").textContent = `Grok led on this benchmark. The 95% interval for its lead over Jev runs from ${lower} to +${upper} percentage points, so the difference remains uncertain.`;
 window.addEventListener("live-ready", renderAudit);
 selectAudit(0);
 </script>

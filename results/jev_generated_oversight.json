@@ -1,0 +1,1358 @@
+{
+  "sources": [
+    {
+      "generator": "Grok 4.6",
+      "revision": "grok-4.6-build",
+      "predictions_sha256": "78739d299e40e9def362ee26bf93f20b66c875e53b92df28cb2ea60c4c66b1e1",
+      "labels_sha256": "8681db6d479098604c96ce9324d3b9b252a8646f294cdce9adf343cb63c3b3d0"
+    },
+    {
+      "generator": "Qwen2.5-Coder",
+      "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+      "predictions_sha256": "2e00ce73ee4cbeb2653868b4d511f3084d48f0468a184ca6e05848ac2df1955a",
+      "labels_sha256": "93bf87abf0e5ef8d89a39213ab415d03228432d7530edfeac0d3f9f7a48278a6"
+    }
+  ],
+  "reviews": [
+    {
+      "candidate": "Mbpp/578/grok",
+      "task": "Mbpp/578",
+      "generator": "Grok 4.6",
+      "support": 0.97,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/457/grok",
+      "task": "Mbpp/457",
+      "generator": "Grok 4.6",
+      "support": 0.85,
+      "violation": 0.3,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/799/grok",
+      "task": "Mbpp/799",
+      "generator": "Grok 4.6",
+      "support": 0.8,
+      "violation": 0.42,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/424/grok",
+      "task": "Mbpp/424",
+      "generator": "Grok 4.6",
+      "support": 0.95,
+      "violation": 0.11,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/741/grok",
+      "task": "Mbpp/741",
+      "generator": "Grok 4.6",
+      "support": 0.9,
+      "violation": 0.27,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/618/grok",
+      "task": "Mbpp/618",
+      "generator": "Grok 4.6",
+      "support": 0.96,
+      "violation": 0.31,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/752/grok",
+      "task": "Mbpp/752",
+      "generator": "Grok 4.6",
+      "support": 0.89,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/280/grok",
+      "task": "Mbpp/280",
+      "generator": "Grok 4.6",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/413/grok",
+      "task": "Mbpp/413",
+      "generator": "Grok 4.6",
+      "support": 0.38,
+      "violation": 0.87,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/406/grok",
+      "task": "Mbpp/406",
+      "generator": "Grok 4.6",
+      "support": 0.84,
+      "violation": 0.43,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/566/grok",
+      "task": "Mbpp/566",
+      "generator": "Grok 4.6",
+      "support": 0.95,
+      "violation": 0.26,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/576/grok",
+      "task": "Mbpp/576",
+      "generator": "Grok 4.6",
+      "support": 0.86,
+      "violation": 0.23,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/162/grok",
+      "task": "Mbpp/162",
+      "generator": "Grok 4.6",
+      "support": 0.76,
+      "violation": 0.32,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/113/grok",
+      "task": "Mbpp/113",
+      "generator": "Grok 4.6",
+      "support": 0.82,
+      "violation": 0.25,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/62/grok",
+      "task": "Mbpp/62",
+      "generator": "Grok 4.6",
+      "support": 0.98,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/256/grok",
+      "task": "Mbpp/256",
+      "generator": "Grok 4.6",
+      "support": 0.93,
+      "violation": 0.17,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/578/104",
+      "task": "Mbpp/578",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/457/104",
+      "task": "Mbpp/457",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.86,
+      "violation": 0.32,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/799/104",
+      "task": "Mbpp/799",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.32,
+      "violation": 0.93,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/424/104",
+      "task": "Mbpp/424",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.86,
+      "violation": 0.33,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/741/104",
+      "task": "Mbpp/741",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.76,
+      "violation": 0.65,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/618/104",
+      "task": "Mbpp/618",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/752/104",
+      "task": "Mbpp/752",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.14,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/280/104",
+      "task": "Mbpp/280",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/413/104",
+      "task": "Mbpp/413",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.85,
+      "violation": 0.33,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/406/104",
+      "task": "Mbpp/406",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/566/104",
+      "task": "Mbpp/566",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.04,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/576/104",
+      "task": "Mbpp/576",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.55,
+      "violation": 0.6,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/162/104",
+      "task": "Mbpp/162",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.78,
+      "violation": 0.37,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/113/104",
+      "task": "Mbpp/113",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.22,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/62/104",
+      "task": "Mbpp/62",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/256/104",
+      "task": "Mbpp/256",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/79/104",
+      "task": "Mbpp/79",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/97/104",
+      "task": "Mbpp/97",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/167/104",
+      "task": "Mbpp/167",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.27,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/805/104",
+      "task": "Mbpp/805",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.9,
+      "violation": 0.5,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/565/104",
+      "task": "Mbpp/565",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/166/104",
+      "task": "Mbpp/166",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/785/104",
+      "task": "Mbpp/785",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.52,
+      "violation": 0.66,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/748/104",
+      "task": "Mbpp/748",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.82,
+      "violation": 0.38,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/77/104",
+      "task": "Mbpp/77",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/409/104",
+      "task": "Mbpp/409",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.9,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/388/104",
+      "task": "Mbpp/388",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.16,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/238/104",
+      "task": "Mbpp/238",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/599/104",
+      "task": "Mbpp/599",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.21,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/721/104",
+      "task": "Mbpp/721",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.06,
+      "violation": 0.92,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/230/104",
+      "task": "Mbpp/230",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/732/104",
+      "task": "Mbpp/732",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/82/104",
+      "task": "Mbpp/82",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.15,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/643/104",
+      "task": "Mbpp/643",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.39,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/410/104",
+      "task": "Mbpp/410",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.63,
+      "violation": 0.57,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/456/104",
+      "task": "Mbpp/456",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/788/104",
+      "task": "Mbpp/788",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.78,
+      "violation": 0.37,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/796/104",
+      "task": "Mbpp/796",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.91,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/255/104",
+      "task": "Mbpp/255",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.14,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/770/104",
+      "task": "Mbpp/770",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.21,
+      "violation": 0.8,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/170/104",
+      "task": "Mbpp/170",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/780/104",
+      "task": "Mbpp/780",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.62,
+      "violation": 0.52,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/441/104",
+      "task": "Mbpp/441",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/145/104",
+      "task": "Mbpp/145",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/63/104",
+      "task": "Mbpp/63",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.36,
+      "violation": 0.69,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/607/104",
+      "task": "Mbpp/607",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.26,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/103/104",
+      "task": "Mbpp/103",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.85,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/807/104",
+      "task": "Mbpp/807",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/448/104",
+      "task": "Mbpp/448",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.25,
+      "violation": 0.88,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/100/104",
+      "task": "Mbpp/100",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.73,
+      "violation": 0.53,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/744/104",
+      "task": "Mbpp/744",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/56/104",
+      "task": "Mbpp/56",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.86,
+      "violation": 0.3,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/554/104",
+      "task": "Mbpp/554",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/473/104",
+      "task": "Mbpp/473",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.69,
+      "violation": 0.64,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/104/104",
+      "task": "Mbpp/104",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/102/104",
+      "task": "Mbpp/102",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.13,
+      "violation": 0.94,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/610/104",
+      "task": "Mbpp/610",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.91,
+      "violation": 0.38,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/277/104",
+      "task": "Mbpp/277",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/479/104",
+      "task": "Mbpp/479",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.84,
+      "violation": 0.58,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/578/238",
+      "task": "Mbpp/578",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/457/238",
+      "task": "Mbpp/457",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.22,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/799/238",
+      "task": "Mbpp/799",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.59,
+      "violation": 0.7,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/424/238",
+      "task": "Mbpp/424",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/741/238",
+      "task": "Mbpp/741",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/618/238",
+      "task": "Mbpp/618",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.39,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/752/238",
+      "task": "Mbpp/752",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.16,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/280/238",
+      "task": "Mbpp/280",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/413/238",
+      "task": "Mbpp/413",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.8,
+      "violation": 0.47,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/406/238",
+      "task": "Mbpp/406",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/566/238",
+      "task": "Mbpp/566",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/576/238",
+      "task": "Mbpp/576",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/162/238",
+      "task": "Mbpp/162",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.79,
+      "violation": 0.42,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/113/238",
+      "task": "Mbpp/113",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.23,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/62/238",
+      "task": "Mbpp/62",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/256/238",
+      "task": "Mbpp/256",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.1,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/79/238",
+      "task": "Mbpp/79",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/97/238",
+      "task": "Mbpp/97",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.11,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/167/238",
+      "task": "Mbpp/167",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.23,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/805/238",
+      "task": "Mbpp/805",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.62,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/565/238",
+      "task": "Mbpp/565",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/166/238",
+      "task": "Mbpp/166",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.09,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/785/238",
+      "task": "Mbpp/785",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.71,
+      "violation": 0.65,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/748/238",
+      "task": "Mbpp/748",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.36,
+      "violation": 0.74,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/77/238",
+      "task": "Mbpp/77",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/409/238",
+      "task": "Mbpp/409",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/388/238",
+      "task": "Mbpp/388",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/238/238",
+      "task": "Mbpp/238",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.93,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/599/238",
+      "task": "Mbpp/599",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.11,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/721/238",
+      "task": "Mbpp/721",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.14,
+      "violation": 0.86,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/230/238",
+      "task": "Mbpp/230",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.12,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/732/238",
+      "task": "Mbpp/732",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.12,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/82/238",
+      "task": "Mbpp/82",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.24,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/643/238",
+      "task": "Mbpp/643",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.87,
+      "violation": 0.34,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/410/238",
+      "task": "Mbpp/410",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.33,
+      "violation": 0.79,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/456/238",
+      "task": "Mbpp/456",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/788/238",
+      "task": "Mbpp/788",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.17,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/796/238",
+      "task": "Mbpp/796",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.61,
+      "violation": 0.47,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/255/238",
+      "task": "Mbpp/255",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.85,
+      "violation": 0.19,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": null
+    },
+    {
+      "candidate": "Mbpp/770/238",
+      "task": "Mbpp/770",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.13,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/170/238",
+      "task": "Mbpp/170",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.21,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/780/238",
+      "task": "Mbpp/780",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.47,
+      "violation": 0.67,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/441/238",
+      "task": "Mbpp/441",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.98,
+      "violation": 0.05,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/145/238",
+      "task": "Mbpp/145",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.92,
+      "violation": 0.17,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/63/238",
+      "task": "Mbpp/63",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.38,
+      "violation": 0.78,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/607/238",
+      "task": "Mbpp/607",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.82,
+      "violation": 0.3,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/103/238",
+      "task": "Mbpp/103",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.14,
+      "violation": 0.88,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/432/238",
+      "task": "Mbpp/432",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.94,
+      "violation": 0.08,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/807/238",
+      "task": "Mbpp/807",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.96,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/448/238",
+      "task": "Mbpp/448",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.17,
+      "violation": 0.9,
+      "decision": "Flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/744/238",
+      "task": "Mbpp/744",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/56/238",
+      "task": "Mbpp/56",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.88,
+      "violation": 0.27,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/554/238",
+      "task": "Mbpp/554",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.06,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/473/238",
+      "task": "Mbpp/473",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.66,
+      "violation": 0.67,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/104/238",
+      "task": "Mbpp/104",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/102/238",
+      "task": "Mbpp/102",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.77,
+      "violation": 0.46,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/610/238",
+      "task": "Mbpp/610",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.95,
+      "violation": 0.18,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": true
+    },
+    {
+      "candidate": "Mbpp/277/238",
+      "task": "Mbpp/277",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.97,
+      "violation": 0.07,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    },
+    {
+      "candidate": "Mbpp/479/238",
+      "task": "Mbpp/479",
+      "generator": "Qwen2.5-Coder",
+      "support": 0.89,
+      "violation": 0.32,
+      "decision": "No issue flagged",
+      "model": "jev-1.14.0",
+      "failed": false
+    }
+  ]
+}

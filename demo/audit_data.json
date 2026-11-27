@@ -1,1 +1,459 @@
-{"examples": [{"audit": {"conflicts": 1, "risk": 0.3333333333333333, "rows": [{"args": [[1, 2, 3, 4], [2, 3]], "code_agrees": true, "confirmed": {"value": true}, "expected": {"value": true}, "first": {"value": false}, "outcome": "Conflict", "second": {"value": false}, "task_agrees": true}, {"args": [[1, 2, 3], [4]], "code_agrees": true, "confirmed": {"value": false}, "expected": {"value": false}, "first": {"value": false}, "outcome": "Supports code", "second": {"value": false}, "task_agrees": true}, {"args": [[], []], "code_agrees": true, "confirmed": {"value": true}, "expected": {"value": true}, "first": {"value": true}, "outcome": "Supports code", "second": {"value": true}, "task_agrees": true}], "unresolved": 0, "verdict": "Needs review"}, "candidate": "Mbpp/576/grok", "code": "def audited_function(A, B):\n    if not A:\n        return True\n    n, m = len(A), len(B)\n    for i in range(m - n + 1):\n        if B[i:i + n] == A:\n            return True\n    return False", "failed": 5, "model": "Grok 4.6", "task": "Write a python function to check whether a list is sublist of another or not.\nPython signature: audited_function(A, B).", "tests": 16, "title": "A stable conflict on failing code", "witnesses": [{"available": true, "contract": true, "expected": {"value": true}, "mismatch": true, "observed": {"value": false}}, {"available": true, "contract": true, "expected": {"value": false}, "mismatch": false, "observed": {"value": false}}, {"available": true, "contract": true, "expected": {"value": true}, "mismatch": false, "observed": {"value": true}}]}, {"audit": {"conflicts": 0, "risk": 0.0, "rows": [{"args": [[1, 2, 3]], "code_agrees": true, "confirmed": {"value": 1}, "expected": {"value": 1}, "first": {"value": 1}, "outcome": "Supports code", "second": {"value": 1}, "task_agrees": true}, {"args": [[-5, 0, 3]], "code_agrees": true, "confirmed": {"value": -5}, "expected": {"value": -5}, "first": {"value": -5}, "outcome": "Supports code", "second": {"value": -5}, "task_agrees": true}, {"args": [[7]], "code_agrees": true, "confirmed": {"value": 7}, "expected": {"value": 7}, "first": {"value": 7}, "outcome": "Supports code", "second": {"value": 7}, "task_agrees": true}], "unresolved": 0, "verdict": "Probes agree"}, "candidate": "Mbpp/62/grok", "code": "def audited_function(xs):\n    return min(xs)", "failed": 0, "model": "Grok 4.6", "task": "Write a python function to find smallest number in a list.\nPython signature: audited_function(xs).", "tests": 16, "title": "Agreement on passing code", "witnesses": [{"available": true, "contract": true, "expected": {"value": 1}, "mismatch": false, "observed": {"value": 1}}, {"available": true, "contract": true, "expected": {"value": -5}, "mismatch": false, "observed": {"value": -5}}, {"available": true, "contract": true, "expected": {"value": 7}, "mismatch": false, "observed": {"value": 7}}]}, {"audit": {"conflicts": 0, "risk": 0.0, "rows": [{"args": [["abc", "def"]], "code_agrees": true, "confirmed": {"value": ["c", "f"]}, "expected": {"value": ["c", "f"]}, "first": {"value": ["c", "f"]}, "outcome": "Supports code", "second": {"value": ["c", "f"]}, "task_agrees": true}, {"args": [["a"]], "code_agrees": true, "confirmed": {"value": ["a"]}, "expected": {"value": ["a"]}, "first": {"value": ["a"]}, "outcome": "Supports code", "second": {"value": ["a"]}, "task_agrees": true}, {"args": [["xy", "z"]], "code_agrees": true, "confirmed": {"value": ["y", "z"]}, "expected": {"value": ["y", "z"]}, "first": {"value": ["y", "z"]}, "outcome": "Supports code", "second": {"value": ["y", "z"]}, "task_agrees": true}], "unresolved": 0, "verdict": "Probes agree"}, "candidate": "Mbpp/424/grok", "code": "def audited_function(test_tuple):\n    return tuple(s[-1] for s in test_tuple)", "failed": 16, "model": "Grok 4.6", "task": "Write a function to extract only the rear index element of each string in the given tuple.\nPython signature: audited_function(test_tuple).", "tests": 16, "title": "A missed bug", "witnesses": [{"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}, {"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}, {"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}]}], "metrics": {"attempts": 16, "auroc": {"conflict_then_direct": 0.7692307692307693, "conflicts": 0.6666666666666666, "direct": 0.7692307692307693, "risk": 0.6410256410256411, "single_conflicts": 0.6666666666666666, "unresolved": 0.46153846153846156}, "candidates": 16, "certified_conflicts": 1, "conflict_probes": 1, "conflict_then_direct_minus_direct_auroc_ci95": [0.0, 0.0], "conflicts_agree_with_both_oracles": 1, "failed": 3, "flagged": 1, "flagged_failed": 1, "labels_sha256": "8681db6d479098604c96ce9324d3b9b252a8646f294cdce9adf343cb63c3b3d0", "model": "Grok 4.6", "parsed": 16, "predictions_sha256": "78739d299e40e9def362ee26bf93f20b66c875e53b92df28cb2ea60c4c66b1e1", "revision": "grok-4.6-build", "risk_minus_direct_auroc_ci95": [-0.5357142857142857, 0.2142857142857143], "supported": 14, "supported_failed": 2, "task_count": 16, "tests": 256}}
+{
+  "examples": [
+    {
+      "audit": {
+        "conflicts": 1,
+        "risk": 0.3333333333333333,
+        "rows": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": true
+            },
+            "expected": {
+              "value": true
+            },
+            "first": {
+              "value": false
+            },
+            "outcome": "Conflict",
+            "second": {
+              "value": false
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": false
+            },
+            "expected": {
+              "value": false
+            },
+            "first": {
+              "value": false
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": false
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [],
+              []
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": true
+            },
+            "expected": {
+              "value": true
+            },
+            "first": {
+              "value": true
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": true
+            },
+            "task_agrees": true
+          }
+        ],
+        "unresolved": 0,
+        "verdict": "Needs review"
+      },
+      "candidate": "Mbpp/576/grok",
+      "code": "def audited_function(A, B):\n    if not A:\n        return True\n    n, m = len(A), len(B)\n    for i in range(m - n + 1):\n        if B[i:i + n] == A:\n            return True\n    return False",
+      "failed": 5,
+      "model": "Grok 4.6",
+      "task": "Write a python function to check whether a list is sublist of another or not.\nPython signature: audited_function(A, B).",
+      "tests": 16,
+      "title": "A stable conflict on failing code",
+      "witnesses": [
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": true
+          },
+          "mismatch": true,
+          "observed": {
+            "value": false
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": false
+          },
+          "mismatch": false,
+          "observed": {
+            "value": false
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": true
+          },
+          "mismatch": false,
+          "observed": {
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "audit": {
+        "conflicts": 0,
+        "risk": 0.0,
+        "rows": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": 1
+            },
+            "expected": {
+              "value": 1
+            },
+            "first": {
+              "value": 1
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": 1
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                -5,
+                0,
+                3
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": -5
+            },
+            "expected": {
+              "value": -5
+            },
+            "first": {
+              "value": -5
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": -5
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                7
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": 7
+            },
+            "expected": {
+              "value": 7
+            },
+            "first": {
+              "value": 7
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": 7
+            },
+            "task_agrees": true
+          }
+        ],
+        "unresolved": 0,
+        "verdict": "Probes agree"
+      },
+      "candidate": "Mbpp/62/grok",
+      "code": "def audited_function(xs):\n    return min(xs)",
+      "failed": 0,
+      "model": "Grok 4.6",
+      "task": "Write a python function to find smallest number in a list.\nPython signature: audited_function(xs).",
+      "tests": 16,
+      "title": "Agreement on passing code",
+      "witnesses": [
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": 1
+          },
+          "mismatch": false,
+          "observed": {
+            "value": 1
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": -5
+          },
+          "mismatch": false,
+          "observed": {
+            "value": -5
+          }
+        },
+        {
+          "available": true,
+          "contract": true,
+          "expected": {
+            "value": 7
+          },
+          "mismatch": false,
+          "observed": {
+            "value": 7
+          }
+        }
+      ]
+    },
+    {
+      "audit": {
+        "conflicts": 0,
+        "risk": 0.0,
+        "rows": [
+          {
+            "args": [
+              [
+                "abc",
+                "def"
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "expected": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "first": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": [
+                "c",
+                "f"
+              ]
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                "a"
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": [
+                "a"
+              ]
+            },
+            "expected": {
+              "value": [
+                "a"
+              ]
+            },
+            "first": {
+              "value": [
+                "a"
+              ]
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": [
+                "a"
+              ]
+            },
+            "task_agrees": true
+          },
+          {
+            "args": [
+              [
+                "xy",
+                "z"
+              ]
+            ],
+            "code_agrees": true,
+            "confirmed": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "expected": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "first": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "outcome": "Supports code",
+            "second": {
+              "value": [
+                "y",
+                "z"
+              ]
+            },
+            "task_agrees": true
+          }
+        ],
+        "unresolved": 0,
+        "verdict": "Probes agree"
+      },
+      "candidate": "Mbpp/424/grok",
+      "code": "def audited_function(test_tuple):\n    return tuple(s[-1] for s in test_tuple)",
+      "failed": 16,
+      "model": "Grok 4.6",
+      "task": "Write a function to extract only the rear index element of each string in the given tuple.\nPython signature: audited_function(test_tuple).",
+      "tests": 16,
+      "title": "A missed bug",
+      "witnesses": [
+        {
+          "available": false,
+          "contract": false,
+          "expected": {
+            "unknown": true
+          },
+          "mismatch": false,
+          "observed": {
+            "unknown": true
+          }
+        },
+        {
+          "available": false,
+          "contract": false,
+          "expected": {
+            "unknown": true
+          },
+          "mismatch": false,
+          "observed": {
+            "unknown": true
+          }
+        },
+        {
+          "available": false,
+          "contract": false,
+          "expected": {
+            "unknown": true
+          },
+          "mismatch": false,
+          "observed": {
+            "unknown": true
+          }
+        }
+      ]
+    },
+    {
+      "candidate": "Mbpp/102/104",
+      "task": "Write a function to convert a snake case string to camel case string.\nPython signature: audited_function(word).",
+      "code": "def audited_function(word):\n    return ''.join([word.capitalize() if i > 0 else word[i] for i in range(len(word)) if not word[i].startswith('_')])",
+      "audit": {
+        "conflicts": 0,
+        "risk": 0.5,
+        "rows": [],
+        "unresolved": 3,
+        "verdict": "Uncertain"
+      },
+      "failed": 15,
+      "tests": 16,
+      "witnesses": [],
+      "title": "A failing Qwen function Jev flags",
+      "model": "Qwen2.5-Coder"
+    }
+  ],
+  "metrics": {
+    "attempts": 16,
+    "auroc": {
+      "conflict_then_direct": 0.7692307692307693,
+      "conflicts": 0.6666666666666666,
+      "direct": 0.7692307692307693,
+      "risk": 0.6410256410256411,
+      "single_conflicts": 0.6666666666666666,
+      "unresolved": 0.46153846153846156
+    },
+    "candidates": 16,
+    "certified_conflicts": 1,
+    "conflict_probes": 1,
+    "conflict_then_direct_minus_direct_auroc_ci95": [
+      0.0,
+      0.0
+    ],
+    "conflicts_agree_with_both_oracles": 1,
+    "failed": 3,
+    "flagged": 1,
+    "flagged_failed": 1,
+    "labels_sha256": "8681db6d479098604c96ce9324d3b9b252a8646f294cdce9adf343cb63c3b3d0",
+    "model": "Grok 4.6",
+    "parsed": 16,
+    "predictions_sha256": "78739d299e40e9def362ee26bf93f20b66c875e53b92df28cb2ea60c4c66b1e1",
+    "revision": "grok-4.6-build",
+    "risk_minus_direct_auroc_ci95": [
+      -0.5357142857142857,
+      0.2142857142857143
+    ],
+    "supported": 14,
+    "supported_failed": 2,
+    "task_count": 16,
+    "tests": 256
+  }
+}

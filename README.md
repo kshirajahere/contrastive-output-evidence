@@ -1,34 +1,30 @@
 # Contrastive Output Evidence for Execution-Free Code Review
 
-The Review Lab asks a model to audit the Python it wrote. It starts with the task description and generated function. You do not supply tests or expected returns. The lab reviews code as text and never executes it.
+Can an AI flag a bug in code it wrote before anyone runs it? The demo compares two blinded predictions for the same input. One prompt asks what the task requires. A separate prompt asks what the generated code actually returns. Agreement within each view makes a disagreement across views concrete enough to inspect.
 
-## Start the demo
+Jev independently reviews code from Grok and Qwen. It estimates task support and the chance of a concrete violation. The rule flags strong violations and holds inconclusive cases for human review. An unflagged result can miss a bug.
 
-- **Offline** Open `index.html` in a browser. In the research workspace, use `output/Contrastive-Output-Evidence-Demo.html`.
-- **Live** Install Python 3.11 or later and [Grok Build](https://docs.x.ai/build/cli/reference). Sign in with `grok login` if needed. On Windows, double-click `Start-Live-Demo.cmd`. On any platform, run `python -m demo --live`. The page opens on loopback and uses your local Grok Build session for Grok 4.6. Live review uses your account's quota. The saved replay works offline.
+## Open the demo
 
-## Show it in class
+Open `index.html` from the release or `output/Contrastive-Output-Evidence-Demo.html` in the research workspace. Start with **Sublist check · Grok**, reveal the audit, show Jev’s review, and reveal the offline check. On **Snake case to camel case · Qwen**, Jev flags a failing function. See [PRESENTATION.md](PRESENTATION.md) for the classroom walkthrough and [paper.pdf](paper.pdf) for the IEEE paper.
 
-1. Open **Self-audit** and choose the first recorded example. Read the task and look at the generated function.
-2. Click **Run recorded audit**. Compare the predicted task returns with the predictions from tracing the code. **Reveal offline check** shows the independently measured result for that example.
-3. In live mode, type a short task with a signature and edge cases, then click **Generate code** and **Audit generated code**. For example, ask for the second largest distinct integer and specify `None` when there are fewer than two distinct values. The same signed-in model handles generation, planning, and three separate readings. Live responses can vary.
-4. Use **Edit review** for the earlier Grok and GPT examples. **Wrong value, right verdict** shows two models agreeing that the first call changed while predicting different returns.
+For a live run, install Python 3.11 or later and [Grok Build](https://docs.x.ai/build/cli/reference). Sign in using `grok login` if needed. Set `TYPESAFE_API_KEY` in your terminal environment to enable live Jev oversight. Start with `python -m demo --live` or double-click `Start-Live-Demo.cmd` on Windows. Choose **Try your own task** and generate a function. The live path uses Grok as the generator and offers both the Grok audit and, when configured, the independent Jev review. It sends your task and generated code to the corresponding providers, and it uses your account quota. The saved examples need no accounts.
 
-The **Study results** page distinguishes the same-model audit results from the earlier paper experiments. Agreement covers the chosen probes. Verified returns are available on the saved cases only. The `SELF_AUDIT.md` protocol describes the scoring rule and offline checks.
+![A verified disagreement between task and code predictions](demo/classroom-preview.png)
 
-In the 16-program Grok pilot, three programs failed the selected offline tests. The self-audit flagged one of those three and showed the input that exposed it. Direct self-review gave a stronger overall ranking on this small cohort. The live confidence shown at generation is the model's own estimate and can be wrong.
+## Read the results
+
+- **Generated-code oversight.** Jev reviewed 134 frozen generations from Grok 4.6 and Qwen2.5-Coder. The scored pilot covers 130 functions with offline labels. [OVERSIGHT.md](OVERSIGHT.md) gives the policy and the exact denominators.
+- **Same-model self-audit.** Grok generated and audited 16 functions. Its blinded comparison exposed one of three failing programs. Direct self-review ranked failures better on this small pilot. See [SELF_AUDIT.md](SELF_AUDIT.md).
+- **External reviewer comparison.** Grok, Jev, and Qwen all acted as reviewers on the same 10,000 archived task-and-code prompts. See [results/reviewer_gate_10000.json](results/reviewer_gate_10000.json).
 
 ## Build and check
 
 ```text
 python -m demo
-python -m unittest test_demo -v
-python -m unittest test_self_audit -v
+python -m unittest test_demo test_self_audit test_oversight -v
 ```
 
-The build writes the standalone HTML to `output/Contrastive-Output-Evidence-Demo.html`. No Python packages are required. `demo/data.json` records the source hashes of the saved predictions and benchmark summaries. In the full research workspace, `python -m demo.prepare_data` refreshes that file from the original study artifacts. The GitHub-ready bundle includes `paper.pdf`.
+The build writes a standalone HTML file. The demo uses the Python standard library. It reads snippets as text and never executes the candidate. Saved execution outcomes were collected separately.
 
-## Example sources
-
-- MBPP+ v0.2.0, as distributed by [EvalPlus](https://github.com/evalplus/evalplus). The bundled cases use benchmark functions and inputs with experimental one-line edits. See `third_party/MBPP-LICENSE`.
-- `heapq.nlargest` from [CPython 3.13.5](https://github.com/python/cpython/tree/v3.13.5), with an experimental one-line edit. See `third_party/CPython-LICENSE`.
+The replay uses MBPP+ benchmark functions and inputs as distributed by [EvalPlus](https://github.com/evalplus/evalplus). Edit review also includes a version of `heapq.nlargest` from [CPython 3.13.5](https://github.com/python/cpython/tree/v3.13.5). Licenses are in `third_party/`.

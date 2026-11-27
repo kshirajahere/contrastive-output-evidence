@@ -206,10 +206,10 @@ async function runLive(phase) {
 
 const responseError = error => error instanceof TypeError ? "The local reviewer is unavailable. Reopen the live demo or use saved replay." : error.message;
 
-function bar(label, count, total, color) {
+function bar(label, count, total, color, display = `${count}/${total}`) {
   const row = element("div", "chart-row");
   const name = element("div", "bar-label", label);
-  name.append(element("span", "", `${count}/${total}`));
+  name.append(element("span", "", display));
   const track = element("div", "meter");
   track.setAttribute("aria-hidden", "true");
   const fill = element("div", color);
@@ -317,6 +317,7 @@ if (location.hostname === "127.0.0.1") {
   fetch("/api/status").then(response => response.json()).then(result => {
     if (!result.live) return;
     state.live = result.model;
+    state.jev = result.jev;
     $("mode").textContent = "Live model ready";
     $("mode").dataset.live = "true";
     showRows();
