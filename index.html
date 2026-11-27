@@ -36,23 +36,16 @@ code, pre, .tag { font-family: var(--mono); }
 
 .site-nav { background: var(--white); border-bottom: 1px solid var(--rule); }
 .nav-wrap { min-height: 58px; display: flex; align-items: center; gap: 30px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 670; text-decoration: none; letter-spacing: -.025em; }
-.brand-mark { width: 27px; height: 24px; display: grid; gap: 5px; align-content: center; }
-.brand-mark i { display: block; width: 77%; height: 4px; background: var(--teal); border-radius: 1px; }
-.brand-mark i + i { justify-self: end; background: #c77b42; }
+.brand { font-weight: 670; text-decoration: none; letter-spacing: -.025em; }
 nav { display: flex; align-self: stretch; gap: 24px; margin-left: auto; }
 nav a { display: flex; align-items: center; color: var(--muted); border-bottom: 2px solid transparent; font-size: 14px; text-decoration: none; white-space: nowrap; }
 nav a[aria-current] { color: var(--teal); border-color: var(--teal); font-weight: 650; }
-.mode { display: flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid var(--rule); border-radius: 99px; background: var(--paper); color: var(--muted); font-size: 12px; white-space: nowrap; }
-.mode::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #69848a; }
-.mode[data-live="true"]::before { background: var(--teal); }
+.mode { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.mode[data-live="true"] { color: var(--teal); }
 
 .intro { padding: 44px 0 30px; }
-.intro h1 { font: 400 clamp(2.5rem, 5vw, 4.9rem)/1.04 Georgia, serif; letter-spacing: -.07em; }
+.intro h1 { font: 400 clamp(2.25rem, 4.5vw, 3.65rem)/1.08 Georgia, serif; letter-spacing: -.04em; }
 .intro p { margin-top: 14px; color: var(--muted); font-size: clamp(1rem, 1.55vw, 1.2rem); max-width: 680px; }
-.self-intro { padding: 27px 0 23px; }
-.self-intro h1 { font-size: clamp(2.5rem, 5vw, 4.15rem); letter-spacing: -.055em; }
-.self-intro p { margin-top: 10px; }
 .case-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; margin-bottom: 14px; }
 .case-picker { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 650; }
 select, input, textarea { min-width: 0; border: 1px solid #c6d6dc; border-radius: 6px; padding: 8px 11px; background: var(--white); color: var(--ink); }
@@ -66,7 +59,7 @@ button { border-radius: 6px; padding: 10px 13px; font-size: 14px; font-weight: 6
 .text-button:hover:not(:disabled) { text-decoration: underline; }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: start; gap: 20px; }
-.source-panel, .review-panel, .study-panel { overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; background: var(--white); }
+.source-panel, .review-panel, .self-workspace { border: 1px solid var(--rule); border-radius: 12px; background: var(--white); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 19px; border-bottom: 1px solid var(--rule); }
 h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .panel-head p { margin-top: 3px; color: var(--muted); font-size: 13px; }
@@ -122,10 +115,10 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .method ol { padding-left: 24px; margin-bottom: 8px; }
 
 .results-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 20px; }
-.study-panel { padding: 22px; }
+.study-panel { border-top: 1px solid var(--rule); padding: 18px 0 0; }
 .study-caption, .study-note { color: var(--muted); font-size: 14px; }
 .study-caption { margin-top: 5px; }
-.study-note { margin-top: 18px; padding-top: 13px; border-top: 1px solid var(--rule); }
+.study-note { margin-top: 14px; }
 .chart { display: grid; gap: 12px; margin-top: 18px; }
 .chart-row { display: grid; gap: 5px; }
 .bar-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
@@ -135,45 +128,55 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .meter .muted-bar { background: #577985; }
 .meter .displayed-bar { background: #af632e; }
 .chart h3 { font-size: 14px; margin-top: 4px; }
-.self-workspace { gap: 16px; }
-.task-input { display: grid; gap: 6px; padding: 12px 19px 14px; }
+.self-workspace {
+  --inset: 24px;
+  align-items: stretch;
+  gap: 0;
+  margin-bottom: 18px;
+}
+.self-workspace > section { border: 0; border-radius: 0; background: transparent; padding: 0 var(--inset) 12px; }
+.self-workspace > .review-panel { border-inline-start: 1px solid var(--rule); }
+.self-workspace .panel-head { min-height: 59px; padding: 12px 0; border-bottom: 0; }
+.self-workspace .source-scroll { border-radius: 6px; }
+.self-workspace .source-footer { padding: 10px 0 0; }
+.self-workspace .control-area { padding: 14px 0 4px; background: transparent; }
+.self-workspace .status:empty { margin: 0; min-height: 0; }
+.self-workspace .text-button { padding-inline: 6px; }
+.task-input { display: grid; gap: 6px; padding-bottom: 14px; }
 .task-input label { color: var(--muted); font-size: 12px; font-weight: 650; }
 .task-spec { margin-top: 4px; color: var(--ink); font-size: 14px; white-space: pre-line; }
 .custom-task { display: grid; gap: 7px; margin-top: 4px; }
 .task-input textarea { width: 100%; resize: vertical; line-height: 1.45; }
-.code-caption { padding: 8px 19px; background: var(--navy); border-bottom: 1px solid #40545e; color: #b7cbd3; font: 11px var(--mono); }
 #audit-code { min-height: 114px; padding-block: 10px; }
 .python-line { display: flex; min-height: 1.58em; padding-right: 14px; }
 .python-gutter { width: 36px; flex: 0 0 36px; margin-right: 13px; color: #a0bdc8; text-align: right; user-select: none; }
 .python-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .python-token { color: #ade7d6; }
 .python-comment { color: #b6c5cb; }
-.audit-evidence { padding: 0 19px; }
-.audit-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 0; }
-.preview-view { padding: 12px; border-radius: 6px; background: var(--mint); }
-.preview-view + .preview-view { background: #edf1f3; }
-.preview-view strong { font-size: 14px; }
-.preview-view p { margin-top: 4px; color: var(--muted); font-size: 13px; }
-.audit-summary { padding-top: 11px; font-size: 13px; color: var(--muted); }
-.audit-probe { padding: 9px 0 12px; }
+.audit-preview { padding: 0 0 16px; max-width: 46ch; color: var(--muted); font-size: 14px; }
+.audit-summary { margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+.audit-probe { padding: 0 0 12px; border: 0; }
 .audit-probe .call-header { margin-bottom: 3px; }
-.split-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.split-evidence .value { padding: 9px 12px; }
+.audit-probe .call-header h3 { min-width: 0; font-weight: 500; }
+.split-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-block: 12px 0; border-block: 1px solid var(--rule); }
+.split-evidence .value { padding: 10px 12px; border-radius: 0; background: none; }
+.split-evidence .value + .value { border-inline-start: 1px solid var(--rule); }
+.split-evidence .value.wrong { background: var(--peach); }
 .split-evidence .value code { font-size: 16px; font-weight: 650; }
 .split-evidence .diagnostic { display: block; margin-top: 3px; overflow-wrap: anywhere; }
 .probe-conflict .value code { font-size: clamp(1.1rem, 2.4vw, 1.65rem); }
-.task-reading { background: var(--mint); color: var(--teal); }
-.probe-proof { padding: 8px 10px; border-radius: 5px; background: #eef3ef; }
-.audit-offline { background: var(--paper); border-radius: 6px; margin-bottom: 13px; padding: 9px 12px; font-size: 13px; }
+.task-reading { color: var(--teal); }
+.probe-proof { margin-top: 10px; }
+.audit-offline { margin: -5px 0 12px; color: var(--muted); font-size: 12px; }
 .tag.review { color: var(--amber); background: var(--peach); }
 .tag.agreed { color: var(--teal); background: var(--mint); }
-.oversight-evidence { margin: 0 19px 12px; padding: 9px 12px; border: 1px solid #d1ddd8; border-radius: 6px; background: #f6f9f7; }
+.oversight-evidence { padding: 11px 0; border-top: 1px solid var(--rule); }
 .oversight-evidence h3 { font-size: 14px; }
 .oversight-evidence .diagnostic { margin-top: 2px; }
 .other-probes { margin: 0 0 12px; font-size: 13px; }
-.other-probes summary, .prior-results summary { color: var(--teal); font-weight: 650; }
-.method-panel { padding: 15px 19px; margin: 17px 0 28px; border-block: 1px solid var(--rule); }
-.method-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin: 10px 0 0; list-style: none; }
+.other-probes summary, .prior-results summary, .method-panel summary { color: var(--teal); font-weight: 650; }
+.method-panel { margin-bottom: 28px; font-size: 14px; }
+.method-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin: 12px 0 0; list-style: none; }
 .method-flow li { padding: 0 18px; }
 .method-flow li:first-child { padding-left: 0; }
 .method-flow li + li { border-left: 1px solid var(--rule); }
@@ -182,9 +185,9 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .catch-count { display: flex; align-items: baseline; gap: 10px; color: var(--teal); }
 .catch-count strong { font: 400 2.6rem/1 Georgia, serif; letter-spacing: -.045em; }
 .catch-count span { color: var(--muted); font-size: 14px; }
-.oversight-study { margin-bottom: 16px; }
+.oversight-study { margin-bottom: 24px; }
 #oversight-chart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 13px; }
-.oversight-stat { padding: 12px; background: #f2f6f3; border-radius: 6px; }
+.oversight-stat + .oversight-stat { padding-inline-start: 12px; border-inline-start: 1px solid var(--rule); }
 .oversight-stat h3 { font-size: 14px; }
 .oversight-stat strong { display: block; margin-top: 4px; color: var(--teal); font: 400 2rem/1.1 Georgia, serif; }
 .oversight-stat p { font-size: 13px; }
@@ -198,18 +201,21 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
   .workspace { gap: 12px; }
   .panel-head, .control-area, .source-footer { padding-inline: 14px; }
   .review-rows { padding-inline: 14px; }
+  .self-workspace { --inset: 16px; }
 }
 @media (max-width: 720px) {
   .shell, .nav-wrap { width: calc(100% - 28px); }
   .nav-wrap { min-height: 56px; flex-wrap: wrap; gap: 8px 12px; padding-block: 10px 0; }
   .brand { font-size: 14px; }
-  .brand-mark { width: 22px; }
   .mode { margin-left: auto; }
   nav { order: 3; width: 100%; margin: 0; gap: 18px; }
   nav a { padding-block: 5px 7px; }
   .intro { padding-block: 28px 20px; }
   .workspace, .results-grid { grid-template-columns: minmax(0, 1fr); }
+  .self-workspace { gap: 0; }
+  .self-workspace > .review-panel { border-inline-start: 0; border-top: 1px solid var(--rule); }
   #oversight-chart { grid-template-columns: minmax(0, 1fr); }
+  .oversight-stat + .oversight-stat { padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid var(--rule); }
   .method-flow { grid-template-columns: 1fr; gap: 10px; }
   .method-flow li { padding: 0; }
   .method-flow li + li { border-left: 0; border-top: 1px solid var(--rule); padding-top: 8px; }
@@ -224,29 +230,26 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
 <body>
   <header class="site-nav">
     <div class="nav-wrap">
-      <a class="brand" href="#self" aria-label="Contrastive Output Evidence, Self-audit">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
-        <span>Contrastive Output Evidence</span>
-      </a>
+      <a class="brand" href="#self">Contrastive Output Evidence</a>
       <nav aria-label="Project sections">
         <a href="#self" aria-current="page">Demo</a>
         <a href="#results">Results</a>
         <a href="#lab">Edit review</a>
       </nav>
-      <span class="mode" id="mode">Saved replay</span>
+      <span class="mode" id="mode" role="status">Saved replay</span>
     </div>
   </header>
 
   <main class="shell">
     <section id="self" aria-labelledby="self-title">
-      <div class="intro self-intro">
+      <div class="intro">
         <h1 id="self-title">Catch the bug before you run it.</h1>
-        <p>The model that wrote the code predicts what it <em>should</em> and <em>would</em> return in separate readings. Jev independently checks whether the code satisfies the task.</p>
+        <p>Compare what the task calls for with what the code would return. The model makes each prediction in a separate prompt, without running the function.</p>
       </div>
       <div class="workspace self-workspace">
         <section class="source-panel" aria-labelledby="self-source-title">
           <header class="panel-head">
-            <div><h2 id="self-source-title">Task and generated code</h2><p id="audit-model"></p></div>
+            <h2 id="self-source-title">Generated Python</h2>
             <button class="text-button" type="button" id="audit-custom" hidden>Try your own task</button>
           </header>
           <div class="task-input">
@@ -262,12 +265,12 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
               </div>
             </div>
           </div>
-          <div class="code-caption">Generated Python</div>
           <div class="source-scroll" id="audit-code-box" tabindex="0" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
+          <p id="audit-model" class="source-footer"></p>
           <p id="audit-confidence" class="source-footer" hidden></p>
         </section>
         <section class="review-panel" aria-labelledby="self-review-title">
-          <header class="panel-head"><div><h2 id="self-review-title">Compare the predictions</h2><p>Same input. Two separate readings.</p></div><span class="tag" id="audit-tag" hidden></span></header>
+          <header class="panel-head"><h2 id="self-review-title">Compare the predictions</h2><span class="tag" id="audit-tag" hidden></span></header>
           <div id="audit-evidence" class="audit-evidence"></div>
           <div id="oversight-evidence" class="oversight-evidence" aria-live="polite" hidden></div>
           <div class="control-area">
@@ -281,15 +284,15 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
           </div>
         </section>
       </div>
-      <section class="method-panel" aria-labelledby="method-title">
-        <h2 id="method-title">How review works without execution</h2>
+      <details class="method-panel">
+        <summary>How the audit works</summary>
         <ol class="method-flow">
           <li><strong>Read the task</strong><p>Invent inputs and predict the required returns. A fresh task-only reading checks them.</p></li>
           <li><strong>Read the code</strong><p>Trace the same inputs twice, with their order reversed. The task and expected values stay hidden.</p></li>
           <li><strong>Compare</strong><p>Flag a mismatch when both sides agree internally. Mark missing or unstable readings as uncertain.</p></li>
           <li><strong>Ask Jev</strong><p>Review the whole function independently. Hold it for review when the two verdict signals are inconclusive.</p></li>
         </ol>
-      </section>
+      </details>
     </section>
     <section id="lab" hidden aria-labelledby="lab-title">
       <div class="intro">
@@ -349,9 +352,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
     </section>
 
     <section id="results" hidden aria-labelledby="results-title">
-      <div class="intro results-intro">
+      <div class="intro">
         <h1 id="results-title">Study results</h1>
-        <p>What the author model can explain, and what an independent reviewer can catch.</p>
       </div>
       <section class="study-panel oversight-study" aria-labelledby="oversight-title">
         <h2 id="oversight-title">Jev reviews code from Grok and Qwen</h2>
@@ -360,7 +362,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
         <p class="study-note">“Flagged or held” includes deferrals to human review. A failed function can still slip through.</p>
       </section>
       <div class="results-grid">
-        <section class="study-panel self-study" aria-labelledby="self-study-title">
+        <section class="study-panel" aria-labelledby="self-study-title">
           <h2 id="self-study-title">Can Grok flag errors in its own code?</h2>
           <p class="study-caption" id="audit-study-caption"></p>
           <div class="chart" id="audit-study-chart"></div>
@@ -3029,10 +3031,6 @@ const exampleNames = {
 
 function showPython(code) {
   const panel = $("audit-code");
-  if (!code) {
-    panel.textContent = "Generated code will appear here.";
-    return;
-  }
   const tokens = /(#[^\n]*|\b(?:def|if|not|return|for|in|while|else|elif|from|import|and|or|is|lambda)\b|\b(?:True|False|None|\d+)\b)/g;
   panel.replaceChildren(...code.split("\n").map((line, index) => {
     const row = element("span", "python-line");
@@ -3054,7 +3052,7 @@ function auditValue(title, readings, kind) {
   const shown = readings.map(item => known(item) ? JSON.stringify(item.value) : "Unsure");
   cell.append(element("code", "", shown[0]));
   cell.append(element("small", "diagnostic", shown[0] === shown[1] && known(readings[0]) && known(readings[1])
-    ? "Both readings agree" : `Second reading: ${shown[1]}`));
+    ? "Two matching readings" : `Second reading: ${shown[1]}`));
   return cell;
 }
 
@@ -3067,17 +3065,18 @@ function renderOversight() {
   }
   const result = own.oversight;
   const header = element("div", "call-header");
-  const flagged = result.decision !== "No issue flagged";
   header.append(element("h3", "", "Jev’s independent review"),
-    element("span", `state ${flagged ? "review" : "agreed"}`, result.decision));
+    element("span", result.decision === "No issue flagged" ? "state" : "state review", result.decision));
   const detail = element("p", "diagnostic",
     `${Math.round(result.support * 100)}% task support · ${Math.round(result.violation * 100)}% estimated violation`);
   panel.replaceChildren(header, detail);
 }
 
 function renderAudit() {
-  $("audit-model").textContent = own.code ? `${own.model} · ${own.example ? "recorded generation" : "fresh generation"}` : state.live;
-  showPython(own.code);
+  $("audit-model").hidden = !own.code;
+  $("audit-model").textContent = own.code ? `Written by ${own.model}` : "";
+  $("audit-code-box").hidden = !own.code;
+  if (own.code) showPython(own.code);
   $("audit-spec").hidden = !own.example;
   $("audit-spec").textContent = own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
   $("custom-task").hidden = Boolean(own.example);
@@ -3088,8 +3087,10 @@ function renderAudit() {
   $("audit-run").textContent = own.example ? "Reveal the model’s audit →" : "Audit generated code →";
   $("audit-oversight").hidden = !own.code || Boolean(own.oversight) ||
     !(own.example ? own.run && recordedReviews.has(own.example.candidate) : state.jev);
+  $("audit-oversight").className = $("audit-run").hidden ? "primary" : "secondary";
   $("audit-oversight").textContent = own.example ? "Show Jev’s review" : "Ask Jev to review";
   $("audit-check").hidden = !own.example || !own.run || own.reveal;
+  $("audit-check").className = $("audit-oversight").hidden ? "primary" : "text-button";
   $("audit-reset").hidden = !own.run && !own.oversight;
   $("audit-tag").hidden = !own.run;
   $("audit-tag").textContent = own.run?.verdict || "";
@@ -3098,13 +3099,9 @@ function renderAudit() {
   renderOversight();
   const body = $("audit-evidence");
   if (!own.run) {
-    const views = element("div", "audit-preview");
-    for (const [label, text] of [["Task reading", "What should the function return?"], ["Code reading", "What would the function return?"]]) {
-      const view = element("div", "preview-view");
-      view.append(element("strong", "", label), element("p", "", text));
-      views.append(view);
-    }
-    body.replaceChildren(views);
+    body.replaceChildren(element("p", "audit-preview", own.example
+      ? "Two readings of the same input. One sees the task. The other sees only the code."
+      : own.code ? "Audit the function to compare two predictions for the same input." : "Generate a function to start the audit."));
     return;
   }
   const reading = element("p", "audit-summary", `${own.run.conflicts} ${own.run.conflicts === 1 ? "conflict" : "conflicts"} · ${own.run.unresolved} unresolved`);
@@ -3112,12 +3109,14 @@ function renderAudit() {
     const section = element("article", `call audit-probe ${row.outcome === "Conflict" ? "probe-conflict" : ""}`);
     const header = element("div", "call-header");
     const status = row.outcome === "Conflict" ? "review" : row.outcome === "Supports code" ? "agreed" : "";
-    header.append(element("h3", "", `Probe ${i + 1}`), element("span", `state ${status}`, row.outcome));
     const call = element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`);
+    const inputHeading = element("h3", "");
+    inputHeading.append(call);
+    header.append(inputHeading, element("span", `state ${status}`, row.outcome));
     const track = element("div", "evidence-track split-evidence");
-    track.append(auditValue("Task predicts", [row.expected, row.confirmed], "task-reading"),
-      auditValue("Code predicts", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
-    section.append(header, call, track);
+    track.append(auditValue("Task only", [row.expected, row.confirmed], "task-reading"),
+      auditValue("Code only", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
+    section.append(header, track);
     if (own.reveal) {
       const checked = own.example.witnesses[i];
       const text = checked?.available ? `Expected ${JSON.stringify(checked.expected.value)} · actual ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this input.";
@@ -3131,14 +3130,17 @@ function renderAudit() {
   const focus = own.run.rows.findIndex(row => row.outcome === "Conflict");
   const featured = focus < 0 ? probes[0] : probes[focus];
   const other = probes.filter(probe => probe !== featured);
-  body.replaceChildren(reading);
+  const moreOpen = body.querySelector("details")?.open;
+  body.replaceChildren();
   if (featured) body.append(featured);
+  if (own.run.unresolved || own.run.conflicts > 1) body.append(reading);
   if (own.reveal) {
     const {failed, tests} = own.example;
     body.append(element("p", "audit-offline", failed ? `The generated code failed ${failed} of ${tests} held-out checks.` : `The generated code passed all ${tests} held-out checks.`));
   }
   if (other.length) {
     const details = element("details", "other-probes");
+    details.open = Boolean(moreOpen);
     details.append(element("summary", "", `See ${other.length} more ${other.length === 1 ? "input" : "inputs"}`), ...other);
     body.append(details);
   }
@@ -3155,7 +3157,7 @@ function selectAudit(index) {
   $("audit-example").value = String(index);
   $("audit-task").value = example.task;
   renderAudit();
-  auditStatus("Start with the recorded predictions. Then check them against actual execution.");
+  auditStatus("");
 }
 
 async function selfRequest(phase) {
@@ -3164,6 +3166,7 @@ async function selfRequest(phase) {
   const reviewing = phase === "oversight";
   auditStatus(reviewing ? "Jev is reviewing the task and code…" :
     phase === "generate" ? "Writing Python from your task…" : "Planning probes, then checking the task and code in separate sessions…");
+  let next;
   try {
     const response = await fetch(reviewing ? "/api/oversight" : "/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({phase, sample: {task: $("audit-task").value, code: own.code}})});
@@ -3171,19 +3174,23 @@ async function selfRequest(phase) {
     if (!response.ok) throw new Error(result.error);
     if (phase === "generate") {
       Object.assign(own, {example: null, code: result.code, model: result.model, confidence: result.confidence ?? null, run: null, oversight: null, reveal: false});
-      auditStatus("Code generated. Audit it to see where the model's readings disagree.");
+      auditStatus("Code generated.");
+      next = $("audit-run");
     } else if (reviewing) {
       own.oversight = result;
-      auditStatus("Jev reviewed the source as text. No code ran.");
+      auditStatus("Jev review ready.");
+      next = own.run ? $("audit-reset") : $("audit-run");
     } else {
       own.run = result;
-      auditStatus("Live predictions. Inspect the arguments and both readings before trusting the code.");
+      auditStatus("Live predictions ready.");
+      next = !state.jev || own.oversight ? $("audit-reset") : $("audit-oversight");
     }
   } catch (error) {
     auditStatus(responseError(error), true);
   } finally {
     own.busy = false;
     renderAudit();
+    next?.focus();
   }
 }
 
@@ -3203,34 +3210,34 @@ $("audit-custom").addEventListener("click", () => {
 $("audit-task").addEventListener("input", () => {
   Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
   renderAudit();
-  auditStatus("Generate a function for your edited task.");
+  auditStatus("");
 });
 $("audit-generate").addEventListener("click", () => selfRequest("generate"));
 $("audit-run").addEventListener("click", () => {
   if (!own.example) return selfRequest("audit");
   own.run = own.example.audit;
   renderAudit();
-  auditStatus("The model made these predictions without executing the function.");
+  auditStatus("");
   ($("audit-oversight").hidden ? $("audit-check") : $("audit-oversight")).focus();
 });
 $("audit-oversight").addEventListener("click", () => {
   if (!own.example) return selfRequest("oversight");
   own.oversight = recordedReviews.get(own.example.candidate);
   renderAudit();
-  auditStatus("Jev saw only the task and code. The offline check was held back.");
+  auditStatus("");
   if (!$("audit-check").hidden) $("audit-check").focus();
 });
 $("audit-check").addEventListener("click", () => {
   own.reveal = true;
   renderAudit();
-  auditStatus("These execution results were collected separately for evaluation.");
+  auditStatus("Offline results revealed.");
   $("audit-reset").focus();
 });
 $("audit-reset").addEventListener("click", () => {
   Object.assign(own, {run: null, oversight: null, reveal: false});
   renderAudit();
   $("audit-run").focus();
-  auditStatus("Ready to audit again.");
+  auditStatus("");
 });
 
 const m = auditData.metrics;

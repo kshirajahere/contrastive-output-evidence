@@ -14,10 +14,6 @@ const exampleNames = {
 
 function showPython(code) {
   const panel = $("audit-code");
-  if (!code) {
-    panel.textContent = "Generated code will appear here.";
-    return;
-  }
   const tokens = /(#[^\n]*|\b(?:def|if|not|return|for|in|while|else|elif|from|import|and|or|is|lambda)\b|\b(?:True|False|None|\d+)\b)/g;
   panel.replaceChildren(...code.split("\n").map((line, index) => {
     const row = element("span", "python-line");
@@ -39,7 +35,7 @@ function auditValue(title, readings, kind) {
   const shown = readings.map(item => known(item) ? JSON.stringify(item.value) : "Unsure");
   cell.append(element("code", "", shown[0]));
   cell.append(element("small", "diagnostic", shown[0] === shown[1] && known(readings[0]) && known(readings[1])
-    ? "Both readings agree" : `Second reading: ${shown[1]}`));
+    ? "Two matching readings" : `Second reading: ${shown[1]}`));
   return cell;
 }
 
@@ -52,17 +48,18 @@ function renderOversight() {
   }
   const result = own.oversight;
   const header = element("div", "call-header");
-  const flagged = result.decision !== "No issue flagged";
   header.append(element("h3", "", "Jev’s independent review"),
-    element("span", `state ${flagged ? "review" : "agreed"}`, result.decision));
+    element("span", result.decision === "No issue flagged" ? "state" : "state review", result.decision));
   const detail = element("p", "diagnostic",
     `${Math.round(result.support * 100)}% task support · ${Math.round(result.violation * 100)}% estimated violation`);
   panel.replaceChildren(header, detail);
 }
 
 function renderAudit() {
-  $("audit-model").textContent = own.code ? `${own.model} · ${own.example ? "recorded generation" : "fresh generation"}` : state.live;
-  showPython(own.code);
+  $("audit-model").hidden = !own.code;
+  $("audit-model").textContent = own.code ? `Written by ${own.model}` : "";
+  $("audit-code-box").hidden = !own.code;
+  if (own.code) showPython(own.code);
   $("audit-spec").hidden = !own.example;
   $("audit-spec").textContent = own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
   $("custom-task").hidden = Boolean(own.example);
@@ -73,8 +70,10 @@ function renderAudit() {
   $("audit-run").textContent = own.example ? "Reveal the model’s audit →" : "Audit generated code →";
   $("audit-oversight").hidden = !own.code || Boolean(own.oversight) ||
     !(own.example ? own.run && recordedReviews.has(own.example.candidate) : state.jev);
+  $("audit-oversight").className = $("audit-run").hidden ? "primary" : "secondary";
   $("audit-oversight").textContent = own.example ? "Show Jev’s review" : "Ask Jev to review";
   $("audit-check").hidden = !own.example || !own.run || own.reveal;
+  $("audit-check").className = $("audit-oversight").hidden ? "primary" : "text-button";
   $("audit-reset").hidden = !own.run && !own.oversight;
   $("audit-tag").hidden = !own.run;
   $("audit-tag").textContent = own.run?.verdict || "";
@@ -83,13 +82,9 @@ function renderAudit() {
   renderOversight();
   const body = $("audit-evidence");
   if (!own.run) {
-    const views = element("div", "audit-preview");
-    for (const [label, text] of [["Task reading", "What should the function return?"], ["Code reading", "What would the function return?"]]) {
-      const view = element("div", "preview-view");
-      view.append(element("strong", "", label), element("p", "", text));
-      views.append(view);
-    }
-    body.replaceChildren(views);
+    body.replaceChildren(element("p", "audit-preview", own.example
+      ? "Two readings of the same input. One sees the task. The other sees only the code."
+      : own.code ? "Audit the function to compare two predictions for the same input." : "Generate a function to start the audit."));
     return;
   }
   const reading = element("p", "audit-summary", `${own.run.conflicts} ${own.run.conflicts === 1 ? "conflict" : "conflicts"} · ${own.run.unresolved} unresolved`);
@@ -97,12 +92,14 @@ function renderAudit() {
     const section = element("article", `call audit-probe ${row.outcome === "Conflict" ? "probe-conflict" : ""}`);
     const header = element("div", "call-header");
     const status = row.outcome === "Conflict" ? "review" : row.outcome === "Supports code" ? "agreed" : "";
-    header.append(element("h3", "", `Probe ${i + 1}`), element("span", `state ${status}`, row.outcome));
     const call = element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`);
+    const inputHeading = element("h3", "");
+    inputHeading.append(call);
+    header.append(inputHeading, element("span", `state ${status}`, row.outcome));
     const track = element("div", "evidence-track split-evidence");
-    track.append(auditValue("Task predicts", [row.expected, row.confirmed], "task-reading"),
-      auditValue("Code predicts", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
-    section.append(header, call, track);
+    track.append(auditValue("Task only", [row.expected, row.confirmed], "task-reading"),
+      auditValue("Code only", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
+    section.append(header, track);
     if (own.reveal) {
       const checked = own.example.witnesses[i];
       const text = checked?.available ? `Expected ${JSON.stringify(checked.expected.value)} · actual ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this input.";
@@ -116,14 +113,17 @@ function renderAudit() {
   const focus = own.run.rows.findIndex(row => row.outcome === "Conflict");
   const featured = focus < 0 ? probes[0] : probes[focus];
   const other = probes.filter(probe => probe !== featured);
-  body.replaceChildren(reading);
+  const moreOpen = body.querySelector("details")?.open;
+  body.replaceChildren();
   if (featured) body.append(featured);
+  if (own.run.unresolved || own.run.conflicts > 1) body.append(reading);
   if (own.reveal) {
     const {failed, tests} = own.example;
     body.append(element("p", "audit-offline", failed ? `The generated code failed ${failed} of ${tests} held-out checks.` : `The generated code passed all ${tests} held-out checks.`));
   }
   if (other.length) {
     const details = element("details", "other-probes");
+    details.open = Boolean(moreOpen);
     details.append(element("summary", "", `See ${other.length} more ${other.length === 1 ? "input" : "inputs"}`), ...other);
     body.append(details);
   }
@@ -140,7 +140,7 @@ function selectAudit(index) {
   $("audit-example").value = String(index);
   $("audit-task").value = example.task;
   renderAudit();
-  auditStatus("Start with the recorded predictions. Then check them against actual execution.");
+  auditStatus("");
 }
 
 async function selfRequest(phase) {
@@ -149,6 +149,7 @@ async function selfRequest(phase) {
   const reviewing = phase === "oversight";
   auditStatus(reviewing ? "Jev is reviewing the task and code…" :
     phase === "generate" ? "Writing Python from your task…" : "Planning probes, then checking the task and code in separate sessions…");
+  let next;
   try {
     const response = await fetch(reviewing ? "/api/oversight" : "/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({phase, sample: {task: $("audit-task").value, code: own.code}})});
@@ -156,19 +157,23 @@ async function selfRequest(phase) {
     if (!response.ok) throw new Error(result.error);
     if (phase === "generate") {
       Object.assign(own, {example: null, code: result.code, model: result.model, confidence: result.confidence ?? null, run: null, oversight: null, reveal: false});
-      auditStatus("Code generated. Audit it to see where the model's readings disagree.");
+      auditStatus("Code generated.");
+      next = $("audit-run");
     } else if (reviewing) {
       own.oversight = result;
-      auditStatus("Jev reviewed the source as text. No code ran.");
+      auditStatus("Jev review ready.");
+      next = own.run ? $("audit-reset") : $("audit-run");
     } else {
       own.run = result;
-      auditStatus("Live predictions. Inspect the arguments and both readings before trusting the code.");
+      auditStatus("Live predictions ready.");
+      next = !state.jev || own.oversight ? $("audit-reset") : $("audit-oversight");
     }
   } catch (error) {
     auditStatus(responseError(error), true);
   } finally {
     own.busy = false;
     renderAudit();
+    next?.focus();
   }
 }
 
@@ -188,34 +193,34 @@ $("audit-custom").addEventListener("click", () => {
 $("audit-task").addEventListener("input", () => {
   Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
   renderAudit();
-  auditStatus("Generate a function for your edited task.");
+  auditStatus("");
 });
 $("audit-generate").addEventListener("click", () => selfRequest("generate"));
 $("audit-run").addEventListener("click", () => {
   if (!own.example) return selfRequest("audit");
   own.run = own.example.audit;
   renderAudit();
-  auditStatus("The model made these predictions without executing the function.");
+  auditStatus("");
   ($("audit-oversight").hidden ? $("audit-check") : $("audit-oversight")).focus();
 });
 $("audit-oversight").addEventListener("click", () => {
   if (!own.example) return selfRequest("oversight");
   own.oversight = recordedReviews.get(own.example.candidate);
   renderAudit();
-  auditStatus("Jev saw only the task and code. The offline check was held back.");
+  auditStatus("");
   if (!$("audit-check").hidden) $("audit-check").focus();
 });
 $("audit-check").addEventListener("click", () => {
   own.reveal = true;
   renderAudit();
-  auditStatus("These execution results were collected separately for evaluation.");
+  auditStatus("Offline results revealed.");
   $("audit-reset").focus();
 });
 $("audit-reset").addEventListener("click", () => {
   Object.assign(own, {run: null, oversight: null, reveal: false});
   renderAudit();
   $("audit-run").focus();
-  auditStatus("Ready to audit again.");
+  auditStatus("");
 });
 
 const m = auditData.metrics;

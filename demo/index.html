@@ -10,29 +10,26 @@
 <body>
   <header class="site-nav">
     <div class="nav-wrap">
-      <a class="brand" href="#self" aria-label="Contrastive Output Evidence, Self-audit">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
-        <span>Contrastive Output Evidence</span>
-      </a>
+      <a class="brand" href="#self">Contrastive Output Evidence</a>
       <nav aria-label="Project sections">
         <a href="#self" aria-current="page">Demo</a>
         <a href="#results">Results</a>
         <a href="#lab">Edit review</a>
       </nav>
-      <span class="mode" id="mode">Saved replay</span>
+      <span class="mode" id="mode" role="status">Saved replay</span>
     </div>
   </header>
 
   <main class="shell">
     <section id="self" aria-labelledby="self-title">
-      <div class="intro self-intro">
+      <div class="intro">
         <h1 id="self-title">Catch the bug before you run it.</h1>
-        <p>The model that wrote the code predicts what it <em>should</em> and <em>would</em> return in separate readings. Jev independently checks whether the code satisfies the task.</p>
+        <p>Compare what the task calls for with what the code would return. The model makes each prediction in a separate prompt, without running the function.</p>
       </div>
       <div class="workspace self-workspace">
         <section class="source-panel" aria-labelledby="self-source-title">
           <header class="panel-head">
-            <div><h2 id="self-source-title">Task and generated code</h2><p id="audit-model"></p></div>
+            <h2 id="self-source-title">Generated Python</h2>
             <button class="text-button" type="button" id="audit-custom" hidden>Try your own task</button>
           </header>
           <div class="task-input">
@@ -48,12 +45,12 @@
               </div>
             </div>
           </div>
-          <div class="code-caption">Generated Python</div>
           <div class="source-scroll" id="audit-code-box" tabindex="0" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
+          <p id="audit-model" class="source-footer"></p>
           <p id="audit-confidence" class="source-footer" hidden></p>
         </section>
         <section class="review-panel" aria-labelledby="self-review-title">
-          <header class="panel-head"><div><h2 id="self-review-title">Compare the predictions</h2><p>Same input. Two separate readings.</p></div><span class="tag" id="audit-tag" hidden></span></header>
+          <header class="panel-head"><h2 id="self-review-title">Compare the predictions</h2><span class="tag" id="audit-tag" hidden></span></header>
           <div id="audit-evidence" class="audit-evidence"></div>
           <div id="oversight-evidence" class="oversight-evidence" aria-live="polite" hidden></div>
           <div class="control-area">
@@ -67,15 +64,15 @@
           </div>
         </section>
       </div>
-      <section class="method-panel" aria-labelledby="method-title">
-        <h2 id="method-title">How review works without execution</h2>
+      <details class="method-panel">
+        <summary>How the audit works</summary>
         <ol class="method-flow">
           <li><strong>Read the task</strong><p>Invent inputs and predict the required returns. A fresh task-only reading checks them.</p></li>
           <li><strong>Read the code</strong><p>Trace the same inputs twice, with their order reversed. The task and expected values stay hidden.</p></li>
           <li><strong>Compare</strong><p>Flag a mismatch when both sides agree internally. Mark missing or unstable readings as uncertain.</p></li>
           <li><strong>Ask Jev</strong><p>Review the whole function independently. Hold it for review when the two verdict signals are inconclusive.</p></li>
         </ol>
-      </section>
+      </details>
     </section>
     <section id="lab" hidden aria-labelledby="lab-title">
       <div class="intro">
@@ -135,9 +132,8 @@
     </section>
 
     <section id="results" hidden aria-labelledby="results-title">
-      <div class="intro results-intro">
+      <div class="intro">
         <h1 id="results-title">Study results</h1>
-        <p>What the author model can explain, and what an independent reviewer can catch.</p>
       </div>
       <section class="study-panel oversight-study" aria-labelledby="oversight-title">
         <h2 id="oversight-title">Jev reviews code from Grok and Qwen</h2>
@@ -146,7 +142,7 @@
         <p class="study-note">“Flagged or held” includes deferrals to human review. A failed function can still slip through.</p>
       </section>
       <div class="results-grid">
-        <section class="study-panel self-study" aria-labelledby="self-study-title">
+        <section class="study-panel" aria-labelledby="self-study-title">
           <h2 id="self-study-title">Can Grok flag errors in its own code?</h2>
           <p class="study-caption" id="audit-study-caption"></p>
           <div class="chart" id="audit-study-chart"></div>
