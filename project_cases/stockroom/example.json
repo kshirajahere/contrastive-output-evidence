@@ -1,0 +1,61 @@
+{
+  "stock": {
+    "lamp": 9,
+    "tray": 4
+  },
+  "events": [
+    {
+      "kind": "reserve",
+      "id": "a",
+      "sku": "lamp",
+      "qty": 5
+    },
+    {
+      "kind": "reserve",
+      "id": "b",
+      "sku": "wire",
+      "qty": 1
+    },
+    {
+      "kind": "reserve",
+      "id": "c",
+      "sku": "tray",
+      "qty": 4
+    },
+    {
+      "kind": "ship",
+      "id": "c"
+    },
+    {
+      "kind": "reserve",
+      "id": "d",
+      "sku": "lamp",
+      "qty": 6
+    },
+    {
+      "kind": "restock",
+      "sku": "lamp",
+      "qty": 3
+    },
+    {
+      "kind": "reserve",
+      "id": "d",
+      "sku": "lamp",
+      "qty": 6
+    },
+    {
+      "kind": "cancel",
+      "id": "a"
+    },
+    {
+      "kind": "reserve",
+      "id": "a",
+      "sku": "lamp",
+      "qty": 1
+    },
+    {
+      "kind": "ship",
+      "id": "d"
+    }
+  ]
+}

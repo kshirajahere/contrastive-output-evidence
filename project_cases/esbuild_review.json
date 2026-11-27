@@ -1,0 +1,116 @@
+{
+  "candidate": "esbuild",
+  "title": "esbuild · TypeScript lowering",
+  "provenance": "Upstream regression · v0.27.5",
+  "model": "Grok 4.6",
+  "task": "esbuild's JavaScript transform API accepts TypeScript and emits JavaScript for the selected target.\nAudit whether the resulting class has a bare parameter-property declaration such as `count;` in its class body (not an ordinary field or an assignment).\nThe required result is false if the target is ES2021 or useDefineForClassFields is false. If class fields are supported (ES2022 here), define mode may use a bare field to establish the parameter property before constructor code. For these cases, assume that ES2022 with define mode should preserve that field. The JSON response per input is a boolean.",
+  "entry": "internal/js_parser/js_parser_lower_class.go",
+  "files": {
+    "internal/js_parser/js_parser_lower_class.go": "// internal/js_parser/js_parser_lower_class.go:1050–1107\n\t\tctx.lowerPrivateMethod(p, prop, private)\n\n\t\t// Move the method definition outside the class body\n\t\tmethodRef := p.generateTempRef(tempRefNeedsDeclare, \"_\")\n\t\tif prop.Kind == js_ast.PropertySetter {\n\t\t\tp.symbols[methodRef.InnerIndex].Link = p.privateSetters[private.Ref]\n\t\t} else {\n\t\t\tp.symbols[methodRef.InnerIndex].Link = p.privateGetters[private.Ref]\n\t\t}\n\t\tp.recordUsage(methodRef)\n\t\tctx.privateMembers = append(ctx.privateMembers, js_ast.Assign(\n\t\t\tjs_ast.Expr{Loc: prop.Key.Loc, Data: &js_ast.EIdentifier{Ref: methodRef}},\n\t\t\tprop.ValueOrNil,\n\t\t))\n\t\treturn true\n\t}\n\n\tif key, ok := prop.Key.Data.(*js_ast.EString); ok && helpers.UTF16EqualsString(key.Value, \"constructor\") {\n\t\tif fn, ok := prop.ValueOrNil.Data.(*js_ast.EFunction); ok {\n\t\t\t// Remember where the constructor is for later\n\t\t\tctx.ctor = fn\n\n\t\t\t// Initialize TypeScript constructor parameter fields\n\t\t\tif p.options.ts.Parse {\n\t\t\t\tfor _, arg := range ctx.ctor.Fn.Args {\n\t\t\t\t\tif arg.IsTypeScriptCtorField {\n\t\t\t\t\t\tif id, ok := arg.Binding.Data.(*js_ast.BIdentifier); ok {\n\t\t\t\t\t\t\tname := p.symbols[id.Ref.InnerIndex].OriginalName\n\t\t\t\t\t\t\tctx.parameterFields = append(ctx.parameterFields, js_ast.AssignStmt(\n\t\t\t\t\t\t\t\tjs_ast.Expr{Loc: arg.Binding.Loc, Data: p.dotOrMangledPropVisit(\n\t\t\t\t\t\t\t\t\tjs_ast.Expr{Loc: arg.Binding.Loc, Data: js_ast.EThisShared},\n\t\t\t\t\t\t\t\t\tname,\n\t\t\t\t\t\t\t\t\targ.Binding.Loc,\n\t\t\t\t\t\t\t\t)},\n\t\t\t\t\t\t\t\tjs_ast.Expr{Loc: arg.Binding.Loc, Data: &js_ast.EIdentifier{Ref: id.Ref}},\n\t\t\t\t\t\t\t))\n\n\t\t\t\t\t\t\t// See: https://github.com/evanw/esbuild/issues/4421\n\t\t\t\t\t\t\tif ctx.class.UseDefineForClassFields {\n\t\t\t\t\t\t\t\tctx.parameterFieldProps = append(ctx.parameterFieldProps, js_ast.Property{\n\t\t\t\t\t\t\t\t\tKind: js_ast.PropertyField,\n\t\t\t\t\t\t\t\t\tLoc:  arg.Binding.Loc,\n\t\t\t\t\t\t\t\t\tKey:  js_ast.Expr{Loc: arg.Binding.Loc, Data: &js_ast.EString{Value: helpers.StringToUTF16(name)}},\n\t\t\t\t\t\t\t\t})\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\treturn false\n}\n\ntype propertyAnalysis struct {\n\tprivate                         *js_ast.EPrivateIdentifier\n\tpropExperimentalDecorators      []js_ast.Decorator\n\n// internal/js_parser/js_parser_lower_class.go:1960–1976\n\t}\n\tif !ctx.lowerMethod(p, setterProp, private) {\n\t\tproperties = append(properties, setterProp)\n\t}\n\treturn properties\n}\n\nfunc (ctx *lowerClassContext) insertInitializersIntoConstructor(p *parser, classLoweringInfo classLoweringInfo, result visitClassResult) {\n\tif len(ctx.parameterFieldProps) > 0 {\n\t\tctx.class.Properties = append(ctx.parameterFieldProps, ctx.class.Properties...)\n\t}\n\n\tif len(ctx.parameterFields) == 0 &&\n\t\t!ctx.decoratorCallInstanceMethodExtraInitializers &&\n\t\tlen(ctx.instancePrivateMethods) == 0 &&\n\t\tlen(ctx.instanceMembers) == 0 &&\n\t\t(ctx.ctor == nil || result.superCtorRef == ast.InvalidRef) {\n",
+    "internal/js_parser/js_parser.go": "// internal/js_parser/js_parser.go:6540–6598\n\t\tp.popScope()\n\t}\n\n\tp.allowIn = oldAllowIn\n\n\tcloseBraceLoc := p.saveExprCommentsHere()\n\tp.lexer.Expect(js_lexer.TCloseBrace)\n\n\t// TypeScript has legacy behavior that uses assignment semantics instead of\n\t// define semantics for class fields when \"useDefineForClassFields\" is enabled\n\t// (in which case TypeScript behaves differently than JavaScript, which is\n\t// arguably \"wrong\").\n\t//\n\t// This legacy behavior exists because TypeScript added class fields to\n\t// TypeScript before they were added to JavaScript. They decided to go with\n\t// assignment semantics for whatever reason. Later on TC39 decided to go with\n\t// define semantics for class fields instead. This behaves differently if the\n\t// base class has a setter with the same name.\n\t//\n\t// The value of \"useDefineForClassFields\" defaults to false when it's not\n\t// specified and the target is earlier than \"ES2022\" since the class field\n\t// language feature was added in ES2022. However, TypeScript's \"target\"\n\t// setting currently defaults to \"ES3\" which unfortunately means that the\n\t// \"useDefineForClassFields\" setting defaults to false (i.e. to \"wrong\").\n\t//\n\t// We default \"useDefineForClassFields\" to true (i.e. to \"correct\") instead.\n\t// This is partially because our target defaults to \"esnext\", and partially\n\t// because this is a legacy behavior that no one should be using anymore.\n\t// Users that want the wrong behavior can either set \"useDefineForClassFields\"\n\t// to false in \"tsconfig.json\" explicitly, or set TypeScript's \"target\" to\n\t// \"ES2021\" or earlier in their in \"tsconfig.json\" file.\n\tuseDefineForClassFields := !p.options.ts.Parse || p.options.ts.Config.UseDefineForClassFields == config.True ||\n\t\t(p.options.ts.Config.UseDefineForClassFields == config.Unspecified && p.options.ts.Config.Target != config.TSTargetBelowES2022)\n\n\treturn js_ast.Class{\n\t\tClassKeyword:  classKeyword,\n\t\tDecorators:    classOpts.decorators,\n\t\tName:          name,\n\t\tExtendsOrNil:  extendsOrNil,\n\t\tBodyLoc:       bodyLoc,\n\t\tProperties:    properties,\n\t\tCloseBraceLoc: closeBraceLoc,\n\n\t\t// Always lower standard decorators if they are present and TypeScript's\n\t\t// \"useDefineForClassFields\" setting is false even if the configured target\n\t\t// environment supports decorators. This setting changes the behavior of\n\t\t// class fields, and so we must lower decorators so they behave correctly.\n\t\tShouldLowerStandardDecorators: (len(classOpts.decorators) > 0 || hasPropertyDecorator) &&\n\t\t\t((!p.options.ts.Parse && p.options.unsupportedJSFeatures.Has(compat.Decorators)) ||\n\t\t\t\t(p.options.ts.Parse && p.options.ts.Config.ExperimentalDecorators != config.True &&\n\t\t\t\t\t(p.options.unsupportedJSFeatures.Has(compat.Decorators) || !useDefineForClassFields))),\n\n\t\tUseDefineForClassFields: useDefineForClassFields,\n\t}\n}\n\nfunc (p *parser) parseLabelName() *ast.LocRef {\n\tif p.lexer.Token != js_lexer.TIdentifier || p.lexer.HasNewlineBefore {\n\t\treturn nil\n",
+    "lib/shared/common.ts": "// lib/shared/common.ts:165–189\n  let jsx = getFlag(options, keys, 'jsx', mustBeString)\n  let jsxFactory = getFlag(options, keys, 'jsxFactory', mustBeString)\n  let jsxFragment = getFlag(options, keys, 'jsxFragment', mustBeString)\n  let jsxImportSource = getFlag(options, keys, 'jsxImportSource', mustBeString)\n  let jsxDev = getFlag(options, keys, 'jsxDev', mustBeBoolean)\n  let jsxSideEffects = getFlag(options, keys, 'jsxSideEffects', mustBeBoolean)\n  let define = getFlag(options, keys, 'define', mustBeObject)\n  let logOverride = getFlag(options, keys, 'logOverride', mustBeObject)\n  let supported = getFlag(options, keys, 'supported', mustBeObject)\n  let pure = getFlag(options, keys, 'pure', mustBeArrayOfStrings)\n  let keepNames = getFlag(options, keys, 'keepNames', mustBeBoolean)\n  let platform = getFlag(options, keys, 'platform', mustBeString)\n  let tsconfigRaw = getFlag(options, keys, 'tsconfigRaw', mustBeStringOrObject)\n  let absPaths = getFlag(options, keys, 'absPaths', mustBeArrayOfStrings)\n\n  if (legalComments) flags.push(`--legal-comments=${legalComments}`)\n  if (sourceRoot !== void 0) flags.push(`--source-root=${sourceRoot}`)\n  if (sourcesContent !== void 0) flags.push(`--sources-content=${sourcesContent}`)\n  if (target) flags.push(`--target=${validateAndJoinStringArray(Array.isArray(target) ? target : [target], 'target')}`)\n  if (format) flags.push(`--format=${format}`)\n  if (globalName) flags.push(`--global-name=${globalName}`)\n  if (platform) flags.push(`--platform=${platform}`)\n  if (tsconfigRaw) flags.push(`--tsconfig-raw=${typeof tsconfigRaw === 'string' ? tsconfigRaw : JSON.stringify(tsconfigRaw)}`)\n\n  if (minify) flags.push('--minify')\n\n// lib/shared/common.ts:402–429\nfunction flagsForTransformOptions(\n  callName: string,\n  options: types.TransformOptions,\n  isTTY: boolean,\n  logLevelDefault: types.LogLevel,\n): {\n  flags: string[],\n  mangleCache: MangleCache | undefined,\n} {\n  let flags: string[] = []\n  let keys: OptionKeys = Object.create(null)\n  pushLogFlags(flags, options, keys, isTTY, logLevelDefault)\n  pushCommonFlags(flags, options, keys)\n\n  let sourcemap = getFlag(options, keys, 'sourcemap', mustBeStringOrBoolean)\n  let sourcefile = getFlag(options, keys, 'sourcefile', mustBeString)\n  let loader = getFlag(options, keys, 'loader', mustBeString)\n  let banner = getFlag(options, keys, 'banner', mustBeString)\n  let footer = getFlag(options, keys, 'footer', mustBeString)\n  let mangleCache = getFlag(options, keys, 'mangleCache', mustBeObject)\n  checkForInvalidFlags(options, keys, `in ${callName}() call`)\n\n  if (sourcemap) flags.push(`--sourcemap=${sourcemap === true ? 'external' : sourcemap}`)\n  if (sourcefile) flags.push(`--sourcefile=${sourcefile}`)\n  if (loader) flags.push(`--loader=${loader}`)\n  if (banner) flags.push(`--banner=${banner}`)\n  if (footer) flags.push(`--footer=${footer}`)\n\n\n// lib/shared/common.ts:687–736\n  let transform: StreamService['transform'] = ({ callName, refs, input, options, isTTY, fs, callback }) => {\n    const details = createObjectStash()\n\n    // Ideally the \"transform()\" API would be faster than calling \"build()\"\n    // since it doesn't need to touch the file system. However, performance\n    // measurements with large files on macOS indicate that sending the data\n    // over the stdio pipe can be 2x slower than just using a temporary file.\n    //\n    // This appears to be an OS limitation. Both the JavaScript and Go code\n    // are using large buffers but the pipe only writes data in 8kb chunks.\n    // An investigation seems to indicate that this number is hard-coded into\n    // the OS source code. Presumably files are faster because the OS uses\n    // a larger chunk size, or maybe even reads everything in one syscall.\n    //\n    // The cross-over size where this starts to be faster is around 1mb on\n    // my machine. In that case, this code tries to use a temporary file if\n    // possible but falls back to sending the data over the stdio pipe if\n    // that doesn't work.\n    let start = (inputPath: string | null) => {\n      try {\n        if (typeof input !== 'string' && !(input instanceof Uint8Array))\n          throw new Error('The input to \"transform\" must be a string or a Uint8Array')\n        let {\n          flags,\n          mangleCache,\n        } = flagsForTransformOptions(callName, options, isTTY, transformLogLevelDefault)\n        let request: protocol.TransformRequest = {\n          command: 'transform',\n          flags,\n          inputFS: inputPath !== null,\n          input: inputPath !== null ? protocol.encodeUTF8(inputPath)\n            : typeof input === 'string' ? protocol.encodeUTF8(input)\n              : input,\n        }\n        if (mangleCache) request.mangleCache = mangleCache\n        sendRequest<protocol.TransformRequest, protocol.TransformResponse>(refs, request, (error, response) => {\n          if (error) return callback(new Error(error), null)\n          let errors = replaceDetailsInMessages(response!.errors, details)\n          let warnings = replaceDetailsInMessages(response!.warnings, details)\n          let outstanding = 1\n          let next = () => {\n            if (--outstanding === 0) {\n              let result: types.TransformResult = {\n                warnings,\n                code: response!.code,\n                map: response!.map,\n                mangleCache: undefined,\n                legalComments: undefined,\n              }\n              if ('legalComments' in response!) result.legalComments = response?.legalComments\n",
+    "cmd/esbuild/service.go": "// cmd/esbuild/service.go:1154–1180\nfunc (service *serviceType) handleTransformRequest(id uint32, request map[string]interface{}) []byte {\n\tinputFS := request[\"inputFS\"].(bool)\n\tinput := string(request[\"input\"].([]byte))\n\tflags := decodeStringArray(request[\"flags\"].([]interface{}))\n\n\toptions, err := cli.ParseTransformOptions(flags)\n\tif err != nil {\n\t\treturn encodeErrorPacket(id, err)\n\t}\n\toptions.MangleCache, _ = request[\"mangleCache\"].(map[string]interface{})\n\n\ttransformInput := input\n\tif inputFS {\n\t\tfs.BeforeFileOpen()\n\t\tbytes, err := ioutil.ReadFile(input)\n\t\tfs.AfterFileClose()\n\t\tif err == nil {\n\t\t\terr = os.Remove(input)\n\t\t}\n\t\tif err != nil {\n\t\t\treturn encodeErrorPacket(id, err)\n\t\t}\n\t\ttransformInput = string(bytes)\n\t}\n\n\tresult := api.Transform(transformInput, options)\n\tcodeFS := false\n"
+  },
+  "oversight": {
+    "support": 0.26,
+    "violation": 0.31,
+    "decision": "Hold for review",
+    "model": "jev-1.14.0"
+  },
+  "raw": [
+    "{\"values\":[\"false\",\"true\",\"false\"]}",
+    "{\"values\":[\"false\",\"true\",\"false\"]}",
+    "{\"values\":[\"true\",\"true\",\"false\"]}",
+    "{\"values\":[\"false\",\"true\",\"true\"]}"
+  ],
+  "audit": {
+    "rows": [
+      {
+        "args": [
+          {
+            "target": "es2021",
+            "define": true,
+            "field": "count",
+            "source": "class Ticket { constructor(public count = 1) {} state = 2 }"
+          }
+        ],
+        "expected": {
+          "value": false
+        },
+        "confirmed": {
+          "value": false
+        },
+        "first": {
+          "value": true
+        },
+        "second": {
+          "value": true
+        },
+        "outcome": "Conflict",
+        "code_agrees": true,
+        "task_agrees": true
+      },
+      {
+        "args": [
+          {
+            "target": "es2022",
+            "define": true,
+            "field": "count",
+            "source": "class Ticket { constructor(public count = 1) {} state = 2 }"
+          }
+        ],
+        "expected": {
+          "value": true
+        },
+        "confirmed": {
+          "value": true
+        },
+        "first": {
+          "value": true
+        },
+        "second": {
+          "value": true
+        },
+        "outcome": "Supports code",
+        "code_agrees": true,
+        "task_agrees": true
+      },
+      {
+        "args": [
+          {
+            "target": "es2021",
+            "define": false,
+            "field": "count",
+            "source": "class Ticket { constructor(public count = 1) {} state = 2 }"
+          }
+        ],
+        "expected": {
+          "value": false
+        },
+        "confirmed": {
+          "value": false
+        },
+        "first": {
+          "value": false
+        },
+        "second": {
+          "value": false
+        },
+        "outcome": "Supports code",
+        "code_agrees": true,
+        "task_agrees": true
+      }
+    ],
+    "conflicts": 1,
+    "unresolved": 0,
+    "risk": 0.3333333333333333,
+    "verdict": "Needs review"
+  },
+  "hashes": {
+    "internal/js_parser/js_parser_lower_class.go": "048d52155c47ac76d79adcf0adf2800dbf6f6f0b39584e3dafb08c30d36c222b",
+    "internal/js_parser/js_parser.go": "9a86cd7a566da1b5fadbe8c27e2fea52eeb4e691308be64cef7b2b9fa78360a4",
+    "lib/shared/common.ts": "eba19602670b5ac2f0df67d9a587e7656c041cd4425a8430df3a63a2cdf609d0",
+    "cmd/esbuild/service.go": "31bf1dc0c6ad45202fbe645b610d5392fd5f6d3d1ddb50586d55ec91437def9d"
+  },
+  "includes_excerpts": true
+}

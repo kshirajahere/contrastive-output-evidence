@@ -1,0 +1,86 @@
+[
+  {
+    "name": "ES2021 · parameter property and class field",
+    "expected": {
+      "value": false
+    },
+    "observed": {
+      "value": true
+    },
+    "mismatch": true,
+    "available": true,
+    "fixed": false,
+    "code_v0275": "var __defProp = Object.defineProperty;\nvar __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;\nvar __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== \"symbol\" ? key + \"\" : key, value);\nclass Ticket {\n  constructor(count = 1) {\n    this.count = count;\n    __publicField(this, \"state\", 2);\n  }\n  count;\n}\n",
+    "code_v0277": "var __defProp = Object.defineProperty;\nvar __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;\nvar __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== \"symbol\" ? key + \"\" : key, value);\nclass Ticket {\n  constructor(count = 1) {\n    __publicField(this, \"count\", count);\n    __publicField(this, \"state\", 2);\n  }\n}\n"
+  },
+  {
+    "name": "ES2022 · native class fields",
+    "expected": {
+      "value": true
+    },
+    "observed": {
+      "value": true
+    },
+    "mismatch": false,
+    "available": true,
+    "fixed": true,
+    "code_v0275": "class Ticket {\n  constructor(count = 1) {\n    this.count = count;\n  }\n  count;\n  state = 2;\n}\n",
+    "code_v0277": "class Ticket {\n  constructor(count = 1) {\n    this.count = count;\n  }\n  count;\n  state = 2;\n}\n"
+  },
+  {
+    "name": "ES2021 · assignment semantics",
+    "expected": {
+      "value": false
+    },
+    "observed": {
+      "value": false
+    },
+    "mismatch": false,
+    "available": true,
+    "fixed": false,
+    "code_v0275": "class Ticket {\n  constructor(count = 1) {\n    this.count = count;\n    this.state = 2;\n  }\n}\n",
+    "code_v0277": "class Ticket {\n  constructor(count = 1) {\n    this.count = count;\n    this.state = 2;\n  }\n}\n"
+  },
+  {
+    "name": "ES2021 · string property",
+    "expected": {
+      "value": false
+    },
+    "observed": {
+      "value": true
+    },
+    "mismatch": true,
+    "available": true,
+    "fixed": false,
+    "code_v0275": "class Batch {\n  constructor(label = \"ready\") {\n    this.label = label;\n  }\n  label;\n}\n",
+    "code_v0277": "var __defProp = Object.defineProperty;\nvar __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;\nvar __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== \"symbol\" ? key + \"\" : key, value);\nclass Batch {\n  constructor(label = \"ready\") {\n    __publicField(this, \"label\", label);\n  }\n}\n"
+  },
+  {
+    "name": "ES2021 · private parameter property",
+    "expected": {
+      "value": false
+    },
+    "observed": {
+      "value": true
+    },
+    "mismatch": true,
+    "available": true,
+    "fixed": false,
+    "code_v0275": "class Job {\n  constructor(token = 42) {\n    this.token = token;\n  }\n  token;\n}\n",
+    "code_v0277": "var __defProp = Object.defineProperty;\nvar __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;\nvar __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== \"symbol\" ? key + \"\" : key, value);\nclass Job {\n  constructor(token = 42) {\n    __publicField(this, \"token\", token);\n  }\n}\n"
+  },
+  {
+    "name": "ES2022 · assignment semantics",
+    "expected": {
+      "value": false
+    },
+    "observed": {
+      "value": false
+    },
+    "mismatch": false,
+    "available": true,
+    "fixed": false,
+    "code_v0275": "class Ticket {\n  constructor(count = 1) {\n    this.count = count;\n    this.state = 2;\n  }\n}\n",
+    "code_v0277": "class Ticket {\n  constructor(count = 1) {\n    this.count = count;\n    this.state = 2;\n  }\n}\n"
+  }
+]

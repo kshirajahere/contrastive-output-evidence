@@ -39,6 +39,10 @@
             <label for="audit-example">Recorded example</label>
             <select id="audit-example"></select>
             <p id="audit-spec" class="task-spec"></p>
+            <details id="project-contract" hidden>
+              <summary>Project requirements</summary>
+              <p id="project-requirements"></p>
+            </details>
             <div class="custom-task" id="custom-task" hidden>
               <label for="audit-task">Task description</label>
               <textarea id="audit-task" rows="4" spellcheck="true" maxlength="2200"></textarea>
@@ -49,8 +53,11 @@
             </div>
           </div>
           <div class="audit-program" id="audit-program" hidden>
-            <div class="code-caption">Python</div>
-            <div class="source-scroll" id="audit-code-box" tabindex="0" role="region" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
+            <div class="code-caption">
+              <span id="code-language">Python</span>
+              <select id="project-file" aria-label="Source file" hidden></select>
+            </div>
+            <div class="source-scroll" id="audit-code-box" tabindex="0" role="region" aria-label="Source code"><pre id="audit-code"></pre></div>
           </div>
           <p id="audit-confidence" class="source-footer" hidden></p>
         </section>
@@ -185,6 +192,7 @@
   <script id="audit-data" type="application/json">/* AUDIT DATA */</script>
   <script id="gate-data" type="application/json">/* GATE DATA */</script>
   <script id="oversight-data" type="application/json">/* OVERSIGHT DATA */</script>
+  <script id="project-data" type="application/json">/* PROJECT DATA */</script>
   <script>/* SCRIPT */</script>
   <script>/* AUDIT SCRIPT */</script>
 </body>

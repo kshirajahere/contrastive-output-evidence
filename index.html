@@ -145,14 +145,21 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .task-spec { margin-top: 4px; color: var(--ink); font-size: 14px; white-space: pre-line; }
 .custom-task { display: grid; gap: 7px; margin-top: 4px; }
 .task-input textarea { width: 100%; resize: vertical; line-height: 1.45; }
-.code-caption { padding: 8px var(--inset); background: #19343f; color: #c9dbe1; font-size: 12px; }
+.code-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px var(--inset); background: #19343f; color: #c9dbe1; font-size: 12px; }
+#project-file { min-height: 34px; max-width: 72%; padding: 4px 26px 4px 8px; font-family: var(--mono); color: inherit; background: var(--navy); border-color: #718e99; }
+#project-contract, .project-input { color: var(--muted); font-size: 13px; }
+#project-contract summary, .project-input summary { color: var(--teal); font-weight: 650; }
+#project-requirements { padding-top: 6px; white-space: pre-line; }
+.project-input { margin-top: 6px; }
+.project-input pre { max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; padding: 8px; background: var(--paper); }
 .audit-program:has(+ [hidden]) .source-scroll { border-radius: 0 0 11px 11px; }
 .audit-program .source-scroll { scrollbar-color: #718e99 var(--navy); }
 .audit-program .source-scroll:focus-visible { outline-offset: -4px; }
-#audit-code { padding-block: 12px 16px; font-size: 14px; }
+#audit-code { position: relative; padding-block: 12px 16px; font-size: 14px; tab-size: 2; }
 #audit-code ::selection { background: #315e6b; color: var(--white); }
 .python-line { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; min-height: 1.58em; padding-right: var(--inset); }
 .python-gutter { color: #a0bdc8; text-align: right; user-select: none; }
+.audit-program:has(#project-file:not([hidden])) .python-gutter { font-size: 12px; }
 .python-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .python-token { color: #ade7d6; }
 .python-comment { color: #b6c5cb; }
@@ -167,6 +174,7 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .split-evidence .value + .value { border-inline-start: 1px solid var(--rule); }
 .split-evidence .value.wrong { background: var(--peach); }
 .split-evidence .value code { font-size: 16px; font-weight: 650; }
+.split-evidence .structured-value code { max-height: 230px; overflow: auto; white-space: pre-wrap; font-size: 12px; line-height: 1.45; }
 .split-evidence .diagnostic { display: block; margin-top: 3px; overflow-wrap: anywhere; }
 .probe-conflict .value code { font-size: clamp(1.1rem, 2.4vw, 1.65rem); }
 .task-reading { color: var(--teal); }
@@ -262,6 +270,10 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
             <label for="audit-example">Recorded example</label>
             <select id="audit-example"></select>
             <p id="audit-spec" class="task-spec"></p>
+            <details id="project-contract" hidden>
+              <summary>Project requirements</summary>
+              <p id="project-requirements"></p>
+            </details>
             <div class="custom-task" id="custom-task" hidden>
               <label for="audit-task">Task description</label>
               <textarea id="audit-task" rows="4" spellcheck="true" maxlength="2200"></textarea>
@@ -272,8 +284,11 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
             </div>
           </div>
           <div class="audit-program" id="audit-program" hidden>
-            <div class="code-caption">Python</div>
-            <div class="source-scroll" id="audit-code-box" tabindex="0" role="region" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
+            <div class="code-caption">
+              <span id="code-language">Python</span>
+              <select id="project-file" aria-label="Source file" hidden></select>
+            </div>
+            <div class="source-scroll" id="audit-code-box" tabindex="0" role="region" aria-label="Source code"><pre id="audit-code"></pre></div>
           </div>
           <p id="audit-confidence" class="source-footer" hidden></p>
         </section>
@@ -2696,6 +2711,930 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
   ]
 }
 </script>
+  <script id="project-data" type="application/json">[
+  {
+    "candidate": "esbuild",
+    "title": "esbuild · TypeScript lowering",
+    "provenance": "Upstream regression · v0.27.5",
+    "model": "Grok 4.6",
+    "task": "esbuild's JavaScript transform API accepts TypeScript and emits JavaScript for the selected target.\nAudit whether the resulting class has a bare parameter-property declaration such as `count;` in its class body (not an ordinary field or an assignment).\nThe required result is false if the target is ES2021 or useDefineForClassFields is false. If class fields are supported (ES2022 here), define mode may use a bare field to establish the parameter property before constructor code. For these cases, assume that ES2022 with define mode should preserve that field. The JSON response per input is a boolean.",
+    "entry": "internal/js_parser/js_parser_lower_class.go",
+    "files": {
+      "internal/js_parser/js_parser_lower_class.go": "// internal/js_parser/js_parser_lower_class.go:1050–1107\n\t\tctx.lowerPrivateMethod(p, prop, private)\n\n\t\t// Move the method definition outside the class body\n\t\tmethodRef := p.generateTempRef(tempRefNeedsDeclare, \"_\")\n\t\tif prop.Kind == js_ast.PropertySetter {\n\t\t\tp.symbols[methodRef.InnerIndex].Link = p.privateSetters[private.Ref]\n\t\t} else {\n\t\t\tp.symbols[methodRef.InnerIndex].Link = p.privateGetters[private.Ref]\n\t\t}\n\t\tp.recordUsage(methodRef)\n\t\tctx.privateMembers = append(ctx.privateMembers, js_ast.Assign(\n\t\t\tjs_ast.Expr{Loc: prop.Key.Loc, Data: &js_ast.EIdentifier{Ref: methodRef}},\n\t\t\tprop.ValueOrNil,\n\t\t))\n\t\treturn true\n\t}\n\n\tif key, ok := prop.Key.Data.(*js_ast.EString); ok && helpers.UTF16EqualsString(key.Value, \"constructor\") {\n\t\tif fn, ok := prop.ValueOrNil.Data.(*js_ast.EFunction); ok {\n\t\t\t// Remember where the constructor is for later\n\t\t\tctx.ctor = fn\n\n\t\t\t// Initialize TypeScript constructor parameter fields\n\t\t\tif p.options.ts.Parse {\n\t\t\t\tfor _, arg := range ctx.ctor.Fn.Args {\n\t\t\t\t\tif arg.IsTypeScriptCtorField {\n\t\t\t\t\t\tif id, ok := arg.Binding.Data.(*js_ast.BIdentifier); ok {\n\t\t\t\t\t\t\tname := p.symbols[id.Ref.InnerIndex].OriginalName\n\t\t\t\t\t\t\tctx.parameterFields = append(ctx.parameterFields, js_ast.AssignStmt(\n\t\t\t\t\t\t\t\tjs_ast.Expr{Loc: arg.Binding.Loc, Data: p.dotOrMangledPropVisit(\n\t\t\t\t\t\t\t\t\tjs_ast.Expr{Loc: arg.Binding.Loc, Data: js_ast.EThisShared},\n\t\t\t\t\t\t\t\t\tname,\n\t\t\t\t\t\t\t\t\targ.Binding.Loc,\n\t\t\t\t\t\t\t\t)},\n\t\t\t\t\t\t\t\tjs_ast.Expr{Loc: arg.Binding.Loc, Data: &js_ast.EIdentifier{Ref: id.Ref}},\n\t\t\t\t\t\t\t))\n\n\t\t\t\t\t\t\t// See: https://github.com/evanw/esbuild/issues/4421\n\t\t\t\t\t\t\tif ctx.class.UseDefineForClassFields {\n\t\t\t\t\t\t\t\tctx.parameterFieldProps = append(ctx.parameterFieldProps, js_ast.Property{\n\t\t\t\t\t\t\t\t\tKind: js_ast.PropertyField,\n\t\t\t\t\t\t\t\t\tLoc:  arg.Binding.Loc,\n\t\t\t\t\t\t\t\t\tKey:  js_ast.Expr{Loc: arg.Binding.Loc, Data: &js_ast.EString{Value: helpers.StringToUTF16(name)}},\n\t\t\t\t\t\t\t\t})\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\treturn false\n}\n\ntype propertyAnalysis struct {\n\tprivate                         *js_ast.EPrivateIdentifier\n\tpropExperimentalDecorators      []js_ast.Decorator\n\n// internal/js_parser/js_parser_lower_class.go:1960–1976\n\t}\n\tif !ctx.lowerMethod(p, setterProp, private) {\n\t\tproperties = append(properties, setterProp)\n\t}\n\treturn properties\n}\n\nfunc (ctx *lowerClassContext) insertInitializersIntoConstructor(p *parser, classLoweringInfo classLoweringInfo, result visitClassResult) {\n\tif len(ctx.parameterFieldProps) > 0 {\n\t\tctx.class.Properties = append(ctx.parameterFieldProps, ctx.class.Properties...)\n\t}\n\n\tif len(ctx.parameterFields) == 0 &&\n\t\t!ctx.decoratorCallInstanceMethodExtraInitializers &&\n\t\tlen(ctx.instancePrivateMethods) == 0 &&\n\t\tlen(ctx.instanceMembers) == 0 &&\n\t\t(ctx.ctor == nil || result.superCtorRef == ast.InvalidRef) {\n",
+      "internal/js_parser/js_parser.go": "// internal/js_parser/js_parser.go:6540–6598\n\t\tp.popScope()\n\t}\n\n\tp.allowIn = oldAllowIn\n\n\tcloseBraceLoc := p.saveExprCommentsHere()\n\tp.lexer.Expect(js_lexer.TCloseBrace)\n\n\t// TypeScript has legacy behavior that uses assignment semantics instead of\n\t// define semantics for class fields when \"useDefineForClassFields\" is enabled\n\t// (in which case TypeScript behaves differently than JavaScript, which is\n\t// arguably \"wrong\").\n\t//\n\t// This legacy behavior exists because TypeScript added class fields to\n\t// TypeScript before they were added to JavaScript. They decided to go with\n\t// assignment semantics for whatever reason. Later on TC39 decided to go with\n\t// define semantics for class fields instead. This behaves differently if the\n\t// base class has a setter with the same name.\n\t//\n\t// The value of \"useDefineForClassFields\" defaults to false when it's not\n\t// specified and the target is earlier than \"ES2022\" since the class field\n\t// language feature was added in ES2022. However, TypeScript's \"target\"\n\t// setting currently defaults to \"ES3\" which unfortunately means that the\n\t// \"useDefineForClassFields\" setting defaults to false (i.e. to \"wrong\").\n\t//\n\t// We default \"useDefineForClassFields\" to true (i.e. to \"correct\") instead.\n\t// This is partially because our target defaults to \"esnext\", and partially\n\t// because this is a legacy behavior that no one should be using anymore.\n\t// Users that want the wrong behavior can either set \"useDefineForClassFields\"\n\t// to false in \"tsconfig.json\" explicitly, or set TypeScript's \"target\" to\n\t// \"ES2021\" or earlier in their in \"tsconfig.json\" file.\n\tuseDefineForClassFields := !p.options.ts.Parse || p.options.ts.Config.UseDefineForClassFields == config.True ||\n\t\t(p.options.ts.Config.UseDefineForClassFields == config.Unspecified && p.options.ts.Config.Target != config.TSTargetBelowES2022)\n\n\treturn js_ast.Class{\n\t\tClassKeyword:  classKeyword,\n\t\tDecorators:    classOpts.decorators,\n\t\tName:          name,\n\t\tExtendsOrNil:  extendsOrNil,\n\t\tBodyLoc:       bodyLoc,\n\t\tProperties:    properties,\n\t\tCloseBraceLoc: closeBraceLoc,\n\n\t\t// Always lower standard decorators if they are present and TypeScript's\n\t\t// \"useDefineForClassFields\" setting is false even if the configured target\n\t\t// environment supports decorators. This setting changes the behavior of\n\t\t// class fields, and so we must lower decorators so they behave correctly.\n\t\tShouldLowerStandardDecorators: (len(classOpts.decorators) > 0 || hasPropertyDecorator) &&\n\t\t\t((!p.options.ts.Parse && p.options.unsupportedJSFeatures.Has(compat.Decorators)) ||\n\t\t\t\t(p.options.ts.Parse && p.options.ts.Config.ExperimentalDecorators != config.True &&\n\t\t\t\t\t(p.options.unsupportedJSFeatures.Has(compat.Decorators) || !useDefineForClassFields))),\n\n\t\tUseDefineForClassFields: useDefineForClassFields,\n\t}\n}\n\nfunc (p *parser) parseLabelName() *ast.LocRef {\n\tif p.lexer.Token != js_lexer.TIdentifier || p.lexer.HasNewlineBefore {\n\t\treturn nil\n",
+      "lib/shared/common.ts": "// lib/shared/common.ts:165–189\n  let jsx = getFlag(options, keys, 'jsx', mustBeString)\n  let jsxFactory = getFlag(options, keys, 'jsxFactory', mustBeString)\n  let jsxFragment = getFlag(options, keys, 'jsxFragment', mustBeString)\n  let jsxImportSource = getFlag(options, keys, 'jsxImportSource', mustBeString)\n  let jsxDev = getFlag(options, keys, 'jsxDev', mustBeBoolean)\n  let jsxSideEffects = getFlag(options, keys, 'jsxSideEffects', mustBeBoolean)\n  let define = getFlag(options, keys, 'define', mustBeObject)\n  let logOverride = getFlag(options, keys, 'logOverride', mustBeObject)\n  let supported = getFlag(options, keys, 'supported', mustBeObject)\n  let pure = getFlag(options, keys, 'pure', mustBeArrayOfStrings)\n  let keepNames = getFlag(options, keys, 'keepNames', mustBeBoolean)\n  let platform = getFlag(options, keys, 'platform', mustBeString)\n  let tsconfigRaw = getFlag(options, keys, 'tsconfigRaw', mustBeStringOrObject)\n  let absPaths = getFlag(options, keys, 'absPaths', mustBeArrayOfStrings)\n\n  if (legalComments) flags.push(`--legal-comments=${legalComments}`)\n  if (sourceRoot !== void 0) flags.push(`--source-root=${sourceRoot}`)\n  if (sourcesContent !== void 0) flags.push(`--sources-content=${sourcesContent}`)\n  if (target) flags.push(`--target=${validateAndJoinStringArray(Array.isArray(target) ? target : [target], 'target')}`)\n  if (format) flags.push(`--format=${format}`)\n  if (globalName) flags.push(`--global-name=${globalName}`)\n  if (platform) flags.push(`--platform=${platform}`)\n  if (tsconfigRaw) flags.push(`--tsconfig-raw=${typeof tsconfigRaw === 'string' ? tsconfigRaw : JSON.stringify(tsconfigRaw)}`)\n\n  if (minify) flags.push('--minify')\n\n// lib/shared/common.ts:402–429\nfunction flagsForTransformOptions(\n  callName: string,\n  options: types.TransformOptions,\n  isTTY: boolean,\n  logLevelDefault: types.LogLevel,\n): {\n  flags: string[],\n  mangleCache: MangleCache | undefined,\n} {\n  let flags: string[] = []\n  let keys: OptionKeys = Object.create(null)\n  pushLogFlags(flags, options, keys, isTTY, logLevelDefault)\n  pushCommonFlags(flags, options, keys)\n\n  let sourcemap = getFlag(options, keys, 'sourcemap', mustBeStringOrBoolean)\n  let sourcefile = getFlag(options, keys, 'sourcefile', mustBeString)\n  let loader = getFlag(options, keys, 'loader', mustBeString)\n  let banner = getFlag(options, keys, 'banner', mustBeString)\n  let footer = getFlag(options, keys, 'footer', mustBeString)\n  let mangleCache = getFlag(options, keys, 'mangleCache', mustBeObject)\n  checkForInvalidFlags(options, keys, `in ${callName}() call`)\n\n  if (sourcemap) flags.push(`--sourcemap=${sourcemap === true ? 'external' : sourcemap}`)\n  if (sourcefile) flags.push(`--sourcefile=${sourcefile}`)\n  if (loader) flags.push(`--loader=${loader}`)\n  if (banner) flags.push(`--banner=${banner}`)\n  if (footer) flags.push(`--footer=${footer}`)\n\n\n// lib/shared/common.ts:687–736\n  let transform: StreamService['transform'] = ({ callName, refs, input, options, isTTY, fs, callback }) => {\n    const details = createObjectStash()\n\n    // Ideally the \"transform()\" API would be faster than calling \"build()\"\n    // since it doesn't need to touch the file system. However, performance\n    // measurements with large files on macOS indicate that sending the data\n    // over the stdio pipe can be 2x slower than just using a temporary file.\n    //\n    // This appears to be an OS limitation. Both the JavaScript and Go code\n    // are using large buffers but the pipe only writes data in 8kb chunks.\n    // An investigation seems to indicate that this number is hard-coded into\n    // the OS source code. Presumably files are faster because the OS uses\n    // a larger chunk size, or maybe even reads everything in one syscall.\n    //\n    // The cross-over size where this starts to be faster is around 1mb on\n    // my machine. In that case, this code tries to use a temporary file if\n    // possible but falls back to sending the data over the stdio pipe if\n    // that doesn't work.\n    let start = (inputPath: string | null) => {\n      try {\n        if (typeof input !== 'string' && !(input instanceof Uint8Array))\n          throw new Error('The input to \"transform\" must be a string or a Uint8Array')\n        let {\n          flags,\n          mangleCache,\n        } = flagsForTransformOptions(callName, options, isTTY, transformLogLevelDefault)\n        let request: protocol.TransformRequest = {\n          command: 'transform',\n          flags,\n          inputFS: inputPath !== null,\n          input: inputPath !== null ? protocol.encodeUTF8(inputPath)\n            : typeof input === 'string' ? protocol.encodeUTF8(input)\n              : input,\n        }\n        if (mangleCache) request.mangleCache = mangleCache\n        sendRequest\u003cprotocol.TransformRequest, protocol.TransformResponse>(refs, request, (error, response) => {\n          if (error) return callback(new Error(error), null)\n          let errors = replaceDetailsInMessages(response!.errors, details)\n          let warnings = replaceDetailsInMessages(response!.warnings, details)\n          let outstanding = 1\n          let next = () => {\n            if (--outstanding === 0) {\n              let result: types.TransformResult = {\n                warnings,\n                code: response!.code,\n                map: response!.map,\n                mangleCache: undefined,\n                legalComments: undefined,\n              }\n              if ('legalComments' in response!) result.legalComments = response?.legalComments\n",
+      "cmd/esbuild/service.go": "// cmd/esbuild/service.go:1154–1180\nfunc (service *serviceType) handleTransformRequest(id uint32, request map[string]interface{}) []byte {\n\tinputFS := request[\"inputFS\"].(bool)\n\tinput := string(request[\"input\"].([]byte))\n\tflags := decodeStringArray(request[\"flags\"].([]interface{}))\n\n\toptions, err := cli.ParseTransformOptions(flags)\n\tif err != nil {\n\t\treturn encodeErrorPacket(id, err)\n\t}\n\toptions.MangleCache, _ = request[\"mangleCache\"].(map[string]interface{})\n\n\ttransformInput := input\n\tif inputFS {\n\t\tfs.BeforeFileOpen()\n\t\tbytes, err := ioutil.ReadFile(input)\n\t\tfs.AfterFileClose()\n\t\tif err == nil {\n\t\t\terr = os.Remove(input)\n\t\t}\n\t\tif err != nil {\n\t\t\treturn encodeErrorPacket(id, err)\n\t\t}\n\t\ttransformInput = string(bytes)\n\t}\n\n\tresult := api.Transform(transformInput, options)\n\tcodeFS := false\n"
+    },
+    "oversight": {
+      "support": 0.26,
+      "violation": 0.31,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0"
+    },
+    "audit": {
+      "rows": [
+        {
+          "args": [
+            {
+              "target": "es2021",
+              "define": true,
+              "field": "count",
+              "source": "class Ticket { constructor(public count = 1) {} state = 2 }"
+            }
+          ],
+          "expected": {
+            "value": false
+          },
+          "confirmed": {
+            "value": false
+          },
+          "first": {
+            "value": true
+          },
+          "second": {
+            "value": true
+          },
+          "outcome": "Conflict",
+          "code_agrees": true,
+          "task_agrees": true
+        },
+        {
+          "args": [
+            {
+              "target": "es2022",
+              "define": true,
+              "field": "count",
+              "source": "class Ticket { constructor(public count = 1) {} state = 2 }"
+            }
+          ],
+          "expected": {
+            "value": true
+          },
+          "confirmed": {
+            "value": true
+          },
+          "first": {
+            "value": true
+          },
+          "second": {
+            "value": true
+          },
+          "outcome": "Supports code",
+          "code_agrees": true,
+          "task_agrees": true
+        },
+        {
+          "args": [
+            {
+              "target": "es2021",
+              "define": false,
+              "field": "count",
+              "source": "class Ticket { constructor(public count = 1) {} state = 2 }"
+            }
+          ],
+          "expected": {
+            "value": false
+          },
+          "confirmed": {
+            "value": false
+          },
+          "first": {
+            "value": false
+          },
+          "second": {
+            "value": false
+          },
+          "outcome": "Supports code",
+          "code_agrees": true,
+          "task_agrees": true
+        }
+      ],
+      "conflicts": 1,
+      "unresolved": 0,
+      "risk": 0.3333333333333333,
+      "verdict": "Needs review"
+    },
+    "hashes": {
+      "internal/js_parser/js_parser_lower_class.go": "048d52155c47ac76d79adcf0adf2800dbf6f6f0b39584e3dafb08c30d36c222b",
+      "internal/js_parser/js_parser.go": "9a86cd7a566da1b5fadbe8c27e2fea52eeb4e691308be64cef7b2b9fa78360a4",
+      "lib/shared/common.ts": "eba19602670b5ac2f0df67d9a587e7656c041cd4425a8430df3a63a2cdf609d0",
+      "cmd/esbuild/service.go": "31bf1dc0c6ad45202fbe645b610d5392fd5f6d3d1ddb50586d55ec91437def9d"
+    },
+    "includes_excerpts": true,
+    "witnesses": [
+      {
+        "name": "ES2021 · parameter property and class field",
+        "expected": {
+          "value": false
+        },
+        "observed": {
+          "value": true
+        },
+        "mismatch": true,
+        "available": true,
+        "fixed": false
+      },
+      {
+        "name": "ES2022 · native class fields",
+        "expected": {
+          "value": true
+        },
+        "observed": {
+          "value": true
+        },
+        "mismatch": false,
+        "available": true,
+        "fixed": true
+      },
+      {
+        "name": "ES2021 · assignment semantics",
+        "expected": {
+          "value": false
+        },
+        "observed": {
+          "value": false
+        },
+        "mismatch": false,
+        "available": true,
+        "fixed": false
+      }
+    ],
+    "tests": 6,
+    "failed": 3
+  },
+  {
+    "candidate": "workflow",
+    "title": "Release planner",
+    "model": "Grok 4.6",
+    "task": "A project planning application that forecasts a dependency graph. Implement a Python package named workflow with domain.py (input models and validation), graph.py (topological traversal including cycle detection), planner.py (planning logic), api.py and cli.py. The CLI accepts one JSON object from stdin and emits the API return as JSON. Use relative imports and only Python standard library. Domain models should clarify requirements, not pad size.\nThe public entry point is api.audited_function(work) where work is {\"tasks\":[{\"id\":str,\"duration\":int,\"deps\":[str,...]},...],\"done\":[str,...]}. IDs are unique, durations are nonnegative integers. Done task IDs and dependencies must exist. Reject malformed input or duplicates with ValueError. Valid inputs may list tasks in any order. Cycles must reject with ValueError even when all cyclic tasks are marked done. Plan ignores the durations of done tasks (finish time zero). A pending task starts at the maximum planned finish time of any prerequisite, or zero. Work can occur in parallel with unlimited capacity. Return keys exactly {\"ready\":[str,...],\"finish\":{id:int,...},\"makespan\":int}. \"ready\" lists pending tasks whose direct prerequisites are all done, in lexicographic order. \"finish\" includes all task IDs, and \"makespan\" is max finish or zero. Do not mutate the input.",
+    "files": {
+      "api.py": "\"\"\"Public entry point for workflow planning.\"\"\"\nfrom __future__ import annotations\n\nfrom typing import Any\n\nfrom .domain import parse_work\nfrom .graph import assert_acyclic\nfrom .planner import plan\n\n\ndef audited_function(work: Any) -> dict[str, Any]:\n    \"\"\"Validate *work* and return ready tasks, finish times, and makespan.\n\n    Does not mutate the input mapping.\n    \"\"\"\n    model = parse_work(work)\n    assert_acyclic(model)\n    return plan(model)\n",
+      "cli.py": "\"\"\"CLI: read one JSON object from stdin, write the plan as JSON.\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport sys\nfrom typing import Any\n\nfrom .api import audited_function\n\n\ndef main(argv: list[str] | None = None) -> int:\n    argv = sys.argv[1:] if argv is None else argv\n    if argv:\n        sys.stderr.write(\"usage: python -m workflow.cli \u003c work.json\\n\")\n        return 2\n    try:\n        raw = sys.stdin.read()\n        if not raw.strip():\n            sys.stderr.write(\"error: expected a JSON object on stdin\\n\")\n            return 2\n        payload: Any = json.loads(raw)\n    except json.JSONDecodeError as exc:\n        sys.stderr.write(f\"error: invalid JSON: {exc}\\n\")\n        return 2\n    try:\n        result = audited_function(payload)\n    except ValueError as exc:\n        sys.stderr.write(f\"error: {exc}\\n\")\n        return 1\n    json.dump(result, sys.stdout, separators=(\",\", \":\"))\n    sys.stdout.write(\"\\n\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+      "domain.py": "\"\"\"Input models and validation for workflow planning.\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Any, Iterable, Mapping\n\n\n@dataclass(frozen=True)\nclass Task:\n    id: str\n    duration: int\n    deps: tuple[str, ...]\n\n\n@dataclass(frozen=True)\nclass Work:\n    tasks: tuple[Task, ...]\n    done: frozenset[str]\n\n    def by_id(self) -> dict[str, Task]:\n        return {t.id: t for t in self.tasks}\n\n\ndef _require_mapping(value: Any, name: str) -> Mapping[str, Any]:\n    if not isinstance(value, Mapping):\n        raise ValueError(f\"{name} must be an object\")\n    return value\n\n\ndef _require_str(value: Any, name: str) -> str:\n    if not isinstance(value, str):\n        raise ValueError(f\"{name} must be a string\")\n    return value\n\n\ndef _require_nonneg_int(value: Any, name: str) -> int:\n    if isinstance(value, bool) or not isinstance(value, int):\n        raise ValueError(f\"{name} must be a nonnegative integer\")\n    if value \u003c 0:\n        raise ValueError(f\"{name} must be a nonnegative integer\")\n    return value\n\n\ndef _require_str_list(value: Any, name: str) -> list[str]:\n    if not isinstance(value, list):\n        raise ValueError(f\"{name} must be a list of strings\")\n    out: list[str] = []\n    seen: set[str] = set()\n    for i, item in enumerate(value):\n        s = _require_str(item, f\"{name}[{i}]\")\n        if s in seen:\n            raise ValueError(f\"duplicate entry in {name}: {s!r}\")\n        seen.add(s)\n        out.append(s)\n    return out\n\n\ndef parse_work(raw: Any) -> Work:\n    \"\"\"Validate and freeze a work document. Does not mutate *raw*.\"\"\"\n    obj = _require_mapping(raw, \"work\")\n    extra = set(obj) - {\"tasks\", \"done\"}\n    if extra:\n        raise ValueError(f\"unknown work keys: {sorted(extra)}\")\n    if \"tasks\" not in obj:\n        raise ValueError(\"work.tasks is required\")\n    if not isinstance(obj[\"tasks\"], list):\n        raise ValueError(\"work.tasks must be a list\")\n\n    tasks: list[Task] = []\n    ids: set[str] = set()\n    for i, item in enumerate(obj[\"tasks\"]):\n        rec = _require_mapping(item, f\"tasks[{i}]\")\n        extra_t = set(rec) - {\"id\", \"duration\", \"deps\"}\n        if extra_t:\n            raise ValueError(f\"unknown task keys on tasks[{i}]: {sorted(extra_t)}\")\n        tid = _require_str(rec.get(\"id\"), f\"tasks[{i}].id\")\n        if tid in ids:\n            raise ValueError(f\"duplicate task id: {tid!r}\")\n        ids.add(tid)\n        duration = _require_nonneg_int(rec.get(\"duration\"), f\"tasks[{i}].duration\")\n        deps_raw = rec.get(\"deps\", [])\n        deps = tuple(_require_str_list(deps_raw, f\"tasks[{i}].deps\"))\n        if tid in deps:\n            raise ValueError(f\"task {tid!r} depends on itself\")\n        tasks.append(Task(id=tid, duration=duration, deps=deps))\n\n    done_raw = obj.get(\"done\", [])\n    done_list = _require_str_list(done_raw, \"done\")\n    done = frozenset(done_list)\n    for d in done:\n        if d not in ids:\n            raise ValueError(f\"done id does not exist: {d!r}\")\n    for t in tasks:\n        for dep in t.deps:\n            if dep not in ids:\n                raise ValueError(f\"dependency {dep!r} of {t.id!r} does not exist\")\n    return Work(tasks=tuple(tasks), done=done)\n",
+      "graph.py": "\"\"\"Dependency graph: adjacency and cycle detection.\"\"\"\nfrom __future__ import annotations\n\nfrom collections import defaultdict, deque\nfrom typing import Iterable\n\nfrom .domain import Task, Work\n\n\ndef successors(tasks: Iterable[Task]) -> dict[str, list[str]]:\n    adj: dict[str, list[str]] = defaultdict(list)\n    for t in tasks:\n        adj.setdefault(t.id, [])\n        for d in t.deps:\n            adj[d].append(t.id)\n    return {k: v for k, v in adj.items()}\n\n\ndef assert_acyclic(work: Work) -> None:\n    \"\"\"Raise ValueError if the dependency graph contains a cycle.\n\n    Cycles are rejected even when every cyclic task is marked done.\n    \"\"\"\n    indeg: dict[str, int] = {t.id: 0 for t in work.tasks}\n    adj = successors(work.tasks)\n    for t in work.tasks:\n        for d in t.deps:\n            indeg[t.id] += 1\n    q = deque(tid for tid, n in indeg.items() if n == 0)\n    seen = 0\n    while q:\n        u = q.popleft()\n        seen += 1\n        for v in adj.get(u, ()):\n            indeg[v] -= 1\n            if indeg[v] == 0:\n                q.append(v)\n    if seen != len(work.tasks):\n        cyclic = sorted(tid for tid, n in indeg.items() if n > 0)\n        raise ValueError(f\"cycle detected among tasks: {cyclic}\")\n",
+      "planner.py": "\"\"\"Schedule pending tasks on an unlimited-capacity parallel machine.\"\"\"\nfrom __future__ import annotations\n\nfrom .domain import Work\nfrom .graph import successors\n\n\ndef plan(work: Work) -> dict[str, object]:\n    by_id = work.by_id()\n    done = work.done\n    finish: dict[str, int] = {}\n\n    # Kahn order: a task is scheduled only after all prerequisites have finish times.\n    remaining_preds: dict[str, int] = {t.id: len(t.deps) for t in work.tasks}\n    adj = successors(work.tasks)\n    ready_q = sorted(tid for tid, n in remaining_preds.items() if n == 0)\n\n    while ready_q:\n        ready_q.sort()\n        tid = ready_q.pop(0)\n        task = by_id[tid]\n        if tid in done:\n            finish[tid] = 0\n        else:\n            start = 0\n            for d in task.deps:\n                ft = finish[d]\n                start += ft\n            finish[tid] = start + task.duration\n        for nxt in adj.get(tid, ()):\n            remaining_preds[nxt] -= 1\n            if remaining_preds[nxt] == 0:\n                ready_q.append(nxt)\n\n    ready = sorted(\n        t.id\n        for t in work.tasks\n        if t.id not in done and all(d in done for d in t.deps)\n    )\n    makespan = max(finish.values()) if finish else 0\n    return {\"ready\": ready, \"finish\": finish, \"makespan\": makespan}\n"
+    },
+    "entry": "planner.py",
+    "provenance": "Seeded fault",
+    "audit": {
+      "rows": [
+        {
+          "args": [
+            {
+              "tasks": [
+                {
+                  "id": "publish",
+                  "duration": 3,
+                  "deps": [
+                    "qa",
+                    "help"
+                  ]
+                },
+                {
+                  "id": "brief",
+                  "duration": 2,
+                  "deps": []
+                },
+                {
+                  "id": "ui",
+                  "duration": 5,
+                  "deps": [
+                    "brief"
+                  ]
+                },
+                {
+                  "id": "qa",
+                  "duration": 2,
+                  "deps": [
+                    "ui",
+                    "api"
+                  ]
+                },
+                {
+                  "id": "help",
+                  "duration": 4,
+                  "deps": [
+                    "brief"
+                  ]
+                },
+                {
+                  "id": "api",
+                  "duration": 7,
+                  "deps": [
+                    "brief"
+                  ]
+                },
+                {
+                  "id": "announce",
+                  "duration": 1,
+                  "deps": [
+                    "publish"
+                  ]
+                }
+              ],
+              "done": [
+                "brief"
+              ]
+            }
+          ],
+          "expected": {
+            "value": {
+              "ready": [
+                "api",
+                "help",
+                "ui"
+              ],
+              "finish": {
+                "announce": 13,
+                "api": 7,
+                "brief": 0,
+                "help": 4,
+                "publish": 12,
+                "qa": 9,
+                "ui": 5
+              },
+              "makespan": 13
+            }
+          },
+          "confirmed": {
+            "value": {
+              "ready": [
+                "api",
+                "help",
+                "ui"
+              ],
+              "finish": {
+                "announce": 13,
+                "api": 7,
+                "brief": 0,
+                "help": 4,
+                "publish": 12,
+                "qa": 9,
+                "ui": 5
+              },
+              "makespan": 13
+            }
+          },
+          "first": {
+            "value": {
+              "ready": [
+                "api",
+                "help",
+                "ui"
+              ],
+              "finish": {
+                "brief": 0,
+                "api": 7,
+                "help": 4,
+                "ui": 5,
+                "qa": 14,
+                "publish": 21,
+                "announce": 22
+              },
+              "makespan": 22
+            }
+          },
+          "second": {
+            "value": {
+              "ready": [
+                "api",
+                "help",
+                "ui"
+              ],
+              "finish": {
+                "brief": 0,
+                "api": 7,
+                "help": 4,
+                "ui": 5,
+                "qa": 14,
+                "publish": 21,
+                "announce": 22
+              },
+              "makespan": 22
+            }
+          },
+          "outcome": "Conflict",
+          "code_agrees": true,
+          "task_agrees": true
+        },
+        {
+          "args": [
+            {
+              "tasks": [
+                {
+                  "id": "launch",
+                  "duration": 1,
+                  "deps": [
+                    "build",
+                    "review"
+                  ]
+                },
+                {
+                  "id": "review",
+                  "duration": 3,
+                  "deps": []
+                },
+                {
+                  "id": "build",
+                  "duration": 5,
+                  "deps": []
+                }
+              ],
+              "done": []
+            }
+          ],
+          "expected": {
+            "value": {
+              "ready": [
+                "build",
+                "review"
+              ],
+              "finish": {
+                "build": 5,
+                "launch": 6,
+                "review": 3
+              },
+              "makespan": 6
+            }
+          },
+          "confirmed": {
+            "value": {
+              "ready": [
+                "build",
+                "review"
+              ],
+              "finish": {
+                "build": 5,
+                "launch": 6,
+                "review": 3
+              },
+              "makespan": 6
+            }
+          },
+          "first": {
+            "value": {
+              "ready": [
+                "build",
+                "review"
+              ],
+              "finish": {
+                "build": 5,
+                "review": 3,
+                "launch": 9
+              },
+              "makespan": 9
+            }
+          },
+          "second": {
+            "value": {
+              "ready": [
+                "build",
+                "review"
+              ],
+              "finish": {
+                "build": 5,
+                "review": 3,
+                "launch": 9
+              },
+              "makespan": 9
+            }
+          },
+          "outcome": "Conflict",
+          "code_agrees": true,
+          "task_agrees": true
+        },
+        {
+          "args": [
+            {
+              "tasks": [
+                {
+                  "id": "handoff",
+                  "duration": 6,
+                  "deps": [
+                    "checkpoint"
+                  ]
+                },
+                {
+                  "id": "checkpoint",
+                  "duration": 0,
+                  "deps": []
+                }
+              ],
+              "done": []
+            }
+          ],
+          "expected": {
+            "value": {
+              "ready": [
+                "checkpoint"
+              ],
+              "finish": {
+                "checkpoint": 0,
+                "handoff": 6
+              },
+              "makespan": 6
+            }
+          },
+          "confirmed": {
+            "value": {
+              "ready": [
+                "checkpoint"
+              ],
+              "finish": {
+                "checkpoint": 0,
+                "handoff": 6
+              },
+              "makespan": 6
+            }
+          },
+          "first": {
+            "value": {
+              "ready": [
+                "checkpoint"
+              ],
+              "finish": {
+                "checkpoint": 0,
+                "handoff": 6
+              },
+              "makespan": 6
+            }
+          },
+          "second": {
+            "value": {
+              "ready": [
+                "checkpoint"
+              ],
+              "finish": {
+                "checkpoint": 0,
+                "handoff": 6
+              },
+              "makespan": 6
+            }
+          },
+          "outcome": "Supports code",
+          "code_agrees": true,
+          "task_agrees": true
+        }
+      ],
+      "conflicts": 2,
+      "unresolved": 0,
+      "risk": 0.6666666666666666,
+      "verdict": "Needs review"
+    },
+    "oversight": {
+      "support": 0.18,
+      "violation": 0.88,
+      "decision": "Flagged",
+      "model": "jev-1.14.0"
+    },
+    "hashes": {
+      "api.py": "edffa7269a87ea60e3133e6e0e4a5703187a6a2414bb01312516a87849f8db3a",
+      "cli.py": "772f0283fc6a8332946b3786a2bce5018c1b148d91cb264a9e40acd3e0088b95",
+      "domain.py": "3f6d20b77075d0829871a333028eb2ed50220554146f119166200d6904c0b8f2",
+      "graph.py": "9bd66f086edc389af529ee831e964d41691231946179e4bd97f477b0a452c08c",
+      "planner.py": "f4fa78ed9aceb96ba8fd5d08766ba6edccf9dc1db7b6396e46e0ad734578020e"
+    },
+    "witnesses": [
+      {
+        "available": true,
+        "expected": {
+          "value": {
+            "ready": [
+              "api",
+              "help",
+              "ui"
+            ],
+            "finish": {
+              "brief": 0,
+              "api": 7,
+              "help": 4,
+              "ui": 5,
+              "qa": 9,
+              "publish": 12,
+              "announce": 13
+            },
+            "makespan": 13
+          }
+        },
+        "observed": {
+          "value": {
+            "ready": [
+              "api",
+              "help",
+              "ui"
+            ],
+            "finish": {
+              "brief": 0,
+              "api": 7,
+              "help": 4,
+              "ui": 5,
+              "qa": 14,
+              "publish": 21,
+              "announce": 22
+            },
+            "makespan": 22
+          }
+        },
+        "mismatch": true,
+        "name": "release across programming and content teams"
+      },
+      {
+        "available": true,
+        "expected": {
+          "value": {
+            "ready": [
+              "build",
+              "review"
+            ],
+            "finish": {
+              "build": 5,
+              "review": 3,
+              "launch": 6
+            },
+            "makespan": 6
+          }
+        },
+        "observed": {
+          "value": {
+            "ready": [
+              "build",
+              "review"
+            ],
+            "finish": {
+              "build": 5,
+              "review": 3,
+              "launch": 9
+            },
+            "makespan": 9
+          }
+        },
+        "mismatch": true,
+        "name": "parallel review and build"
+      },
+      {
+        "available": true,
+        "expected": {
+          "value": {
+            "ready": [
+              "checkpoint"
+            ],
+            "finish": {
+              "checkpoint": 0,
+              "handoff": 6
+            },
+            "makespan": 6
+          }
+        },
+        "observed": {
+          "value": {
+            "ready": [
+              "checkpoint"
+            ],
+            "finish": {
+              "checkpoint": 0,
+              "handoff": 6
+            },
+            "makespan": 6
+          }
+        },
+        "mismatch": false,
+        "name": "zero duration is different from done"
+      }
+    ],
+    "tests": 13,
+    "failed": 3
+  },
+  {
+    "candidate": "stockroom",
+    "title": "Warehouse reservations",
+    "model": "Grok 4.6",
+    "task": "An inventory reservation and order-fulfillment application for a warehouse. Implement a Python package named stockroom with domain.py (validation and event models), ledger.py (stock and reservation state), report.py (summary projection), api.py and cli.py. The CLI accepts one JSON object from stdin and emits the API return as JSON. Use relative imports and only the Python standard library.\nThe public entry point is api.audited_function(work). Input is {\"stock\":{sku:int,...},\"events\":[{\"kind\":\"reserve\",\"id\":str,\"sku\":str,\"qty\":int},{\"kind\":\"cancel\",\"id\":str},{\"kind\":\"ship\",\"id\":str},{\"kind\":\"restock\",\"sku\":str,\"qty\":int},...]}. Starting stock is nonnegative, quantities are positive integers, booleans invalid. IDs and SKUs are nonempty strings. Events are applied in given order. Reserving holds quantity without reducing physical stock. It must reject if inventory available after all active holds is insufficient. Successfully reserved IDs cannot be reused, even after shipment or cancellation. Failed attempts must leave the ID reusable and mutate no state. Cancel releases a hold, ship releases a hold and deducts its quantity from physical stock exactly once. Cancel or ship of inactive IDs rejects. Restock adds units, including for new SKUs. Semantically rejected events append their zero-based index to rejected and keep processing. Malformed input or events raise ValueError. Do not mutate the input. Return keys exactly {\"stock\":{sku:int,...},\"available\":{sku:int,...},\"active\":[id,...],\"rejected\":[index,...]}. Include every known SKU in stock and available, and sort active lexicographically.",
+    "files": {
+      "api.py": "\"\"\"Public entry point for the stockroom application.\"\"\"\nfrom __future__ import annotations\n\nfrom typing import Any\n\nfrom .domain import parse_work\nfrom .ledger import Ledger\nfrom .report import project\n\n\ndef audited_function(work: Any) -> dict[str, Any]:\n    \"\"\"Apply reservation events to a stock snapshot without mutating *work*.\"\"\"\n    stock, events = parse_work(work)\n    ledger = Ledger(stock)\n    rejected: list[int] = []\n    for index, event in enumerate(events):\n        if not ledger.apply(event):\n            rejected.append(index)\n    return project(ledger, rejected)\n",
+      "cli.py": "\"\"\"CLI: read one JSON object from stdin and emit the API result as JSON.\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport sys\nfrom typing import Any\n\nfrom .api import audited_function\n\n\ndef main(argv: list[str] | None = None) -> int:\n    del argv  # stdin-only interface\n    try:\n        raw = sys.stdin.read()\n        payload: Any = json.loads(raw) if raw.strip() else None\n        result = audited_function(payload)\n    except json.JSONDecodeError as exc:\n        print(f\"invalid JSON: {exc}\", file=sys.stderr)\n        return 1\n    except ValueError as exc:\n        print(str(exc), file=sys.stderr)\n        return 1\n    except Exception as exc:  # pragma: no cover - unexpected failures\n        print(f\"error: {exc}\", file=sys.stderr)\n        return 1\n    json.dump(result, sys.stdout, separators=(\",\", \":\"))\n    sys.stdout.write(\"\\n\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+      "domain.py": "\"\"\"Validation helpers and event models for stockroom.\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Any, Iterable, Mapping, Sequence\n\n\nclass EventError(ValueError):\n    \"\"\"Raised when an event or payload is structurally invalid.\"\"\"\n\n\ndef _reject_bool(value: Any, name: str) -> None:\n    if isinstance(value, bool):\n        raise EventError(f\"{name} must not be a boolean\")\n\n\ndef require_nonempty_str(value: Any, name: str) -> str:\n    if not isinstance(value, str) or value == \"\":\n        raise EventError(f\"{name} must be a nonempty string\")\n    return value\n\n\ndef require_int(value: Any, name: str) -> int:\n    _reject_bool(value, name)\n    if isinstance(value, bool) or not isinstance(value, int):\n        raise EventError(f\"{name} must be an integer\")\n    return value\n\n\ndef require_nonnegative_int(value: Any, name: str) -> int:\n    n = require_int(value, name)\n    if n \u003c 0:\n        raise EventError(f\"{name} must be nonnegative\")\n    return n\n\n\ndef require_positive_int(value: Any, name: str) -> int:\n    n = require_int(value, name)\n    if n \u003c= 0:\n        raise EventError(f\"{name} must be a positive integer\")\n    return n\n\n\ndef parse_stock(raw: Any) -> dict[str, int]:\n    if not isinstance(raw, dict):\n        raise EventError(\"stock must be an object mapping sku to integer\")\n    stock: dict[str, int] = {}\n    for sku, qty in raw.items():\n        key = require_nonempty_str(sku, \"sku\")\n        stock[key] = require_nonnegative_int(qty, f\"stock[{key}]\")\n    return stock\n\n\n@dataclass(frozen=True, slots=True)\nclass ReserveEvent:\n    id: str\n    sku: str\n    qty: int\n    kind: str = \"reserve\"\n\n\n@dataclass(frozen=True, slots=True)\nclass CancelEvent:\n    id: str\n    kind: str = \"cancel\"\n\n\n@dataclass(frozen=True, slots=True)\nclass ShipEvent:\n    id: str\n    kind: str = \"ship\"\n\n\n@dataclass(frozen=True, slots=True)\nclass RestockEvent:\n    sku: str\n    qty: int\n    kind: str = \"restock\"\n\n\nEvent = ReserveEvent | CancelEvent | ShipEvent | RestockEvent\n\n\ndef parse_event(raw: Any) -> Event:\n    if not isinstance(raw, Mapping):\n        raise EventError(\"each event must be an object\")\n    extra = set(raw.keys()) - {\"kind\", \"id\", \"sku\", \"qty\"}\n    if extra:\n        raise EventError(f\"unknown event fields: {sorted(extra)}\")\n    kind = raw.get(\"kind\")\n    if not isinstance(kind, str):\n        raise EventError(\"event kind must be a string\")\n    if kind == \"reserve\":\n        expected = {\"kind\", \"id\", \"sku\", \"qty\"}\n        if set(raw.keys()) != expected:\n            raise EventError(\"reserve requires kind, id, sku, qty\")\n        return ReserveEvent(\n            id=require_nonempty_str(raw.get(\"id\"), \"id\"),\n            sku=require_nonempty_str(raw.get(\"sku\"), \"sku\"),\n            qty=require_positive_int(raw.get(\"qty\"), \"qty\"),\n        )\n    if kind == \"cancel\":\n        if set(raw.keys()) != {\"kind\", \"id\"}:\n            raise EventError(\"cancel requires kind and id\")\n        return CancelEvent(id=require_nonempty_str(raw.get(\"id\"), \"id\"))\n    if kind == \"ship\":\n        if set(raw.keys()) != {\"kind\", \"id\"}:\n            raise EventError(\"ship requires kind and id\")\n        return ShipEvent(id=require_nonempty_str(raw.get(\"id\"), \"id\"))\n    if kind == \"restock\":\n        if set(raw.keys()) != {\"kind\", \"sku\", \"qty\"}:\n            raise EventError(\"restock requires kind, sku, qty\")\n        return RestockEvent(\n            sku=require_nonempty_str(raw.get(\"sku\"), \"sku\"),\n            qty=require_positive_int(raw.get(\"qty\"), \"qty\"),\n        )\n    raise EventError(f\"unknown event kind: {kind}\")\n\n\ndef parse_events(raw: Any) -> list[Event]:\n    if not isinstance(raw, Sequence) or isinstance(raw, (str, bytes)):\n        raise EventError(\"events must be a list\")\n    return [parse_event(item) for item in raw]\n\n\ndef parse_work(work: Any) -> tuple[dict[str, int], list[Event]]:\n    if not isinstance(work, Mapping):\n        raise EventError(\"work must be an object\")\n    if set(work.keys()) != {\"stock\", \"events\"}:\n        raise EventError(\"work must contain exactly stock and events\")\n    return parse_stock(work[\"stock\"]), parse_events(work[\"events\"])\n",
+      "ledger.py": "\"\"\"Physical stock and reservation holds.\"\"\"\nfrom __future__ import annotations\n\nfrom .domain import CancelEvent, Event, RestockEvent, ReserveEvent, ShipEvent\n\n\nclass Ledger:\n    \"\"\"Mutable warehouse state: on-hand units, active holds, retired ids.\"\"\"\n\n    def __init__(self, stock: dict[str, int]) -> None:\n        self.stock: dict[str, int] = dict(stock)\n        self.holds: dict[str, tuple[str, int]] = {}  # id -> (sku, qty)\n        self.retired: set[str] = set()\n        self.held_by_sku: dict[str, int] = {sku: 0 for sku in self.stock}\n\n    def available(self, sku: str) -> int:\n        on_hand = self.stock.get(sku, 0)\n        held = self.held_by_sku.get(sku, 0)\n        return on_hand - held\n\n    def apply(self, event: Event) -> bool:\n        \"\"\"Apply a well-formed event. Return False on semantic rejection.\"\"\"\n        if isinstance(event, ReserveEvent):\n            return self._reserve(event)\n        if isinstance(event, CancelEvent):\n            return self._cancel(event)\n        if isinstance(event, ShipEvent):\n            return self._ship(event)\n        if isinstance(event, RestockEvent):\n            return self._restock(event)\n        return False\n\n    def _ensure_sku(self, sku: str) -> None:\n        self.stock.setdefault(sku, 0)\n        self.held_by_sku.setdefault(sku, 0)\n\n    def _reserve(self, event: ReserveEvent) -> bool:\n        if event.id in self.holds or event.id in self.retired:\n            return False\n        self._ensure_sku(event.sku)\n        if self.available(event.sku) \u003c event.qty:\n            return False\n        self.holds[event.id] = (event.sku, event.qty)\n        self.held_by_sku[event.sku] += event.qty\n        return True\n\n    def _cancel(self, event: CancelEvent) -> bool:\n        hold = self.holds.pop(event.id, None)\n        if hold is None:\n            return False\n        sku, qty = hold\n        self.held_by_sku[sku] -= qty\n        self.retired.add(event.id)\n        return True\n\n    def _ship(self, event: ShipEvent) -> bool:\n        hold = self.holds.pop(event.id, None)\n        if hold is None:\n            return False\n        sku, qty = hold\n        self.held_by_sku[sku] -= qty\n        self.stock[sku] -= qty\n        self.retired.add(event.id)\n        return True\n\n    def _restock(self, event: RestockEvent) -> bool:\n        self._ensure_sku(event.sku)\n        self.stock[event.sku] += event.qty\n        return True\n",
+      "report.py": "\"\"\"Project ledger state into the public summary shape.\"\"\"\nfrom __future__ import annotations\n\nfrom typing import Any\n\nfrom .ledger import Ledger\n\n\ndef project(ledger: Ledger, rejected: list[int]) -> dict[str, Any]:\n    skus = sorted(set(ledger.stock) | set(ledger.held_by_sku))\n    stock = {sku: ledger.stock.get(sku, 0) for sku in skus}\n    available = {sku: ledger.available(sku) for sku in skus}\n    active = sorted(ledger.holds.keys())\n    return {\n        \"stock\": stock,\n        \"available\": available,\n        \"active\": active,\n        \"rejected\": list(rejected),\n    }\n"
+    },
+    "entry": "ledger.py",
+    "provenance": "As generated",
+    "audit": {
+      "rows": [
+        {
+          "args": [
+            {
+              "stock": {
+                "lamp": 4
+              },
+              "events": [
+                {
+                  "kind": "reserve",
+                  "id": "a",
+                  "sku": "lamp"
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "unknown": true
+          },
+          "confirmed": {
+            "unknown": true
+          },
+          "first": {
+            "unknown": true
+          },
+          "second": {
+            "unknown": true
+          },
+          "outcome": "Unresolved",
+          "code_agrees": false,
+          "task_agrees": false
+        },
+        {
+          "args": [
+            {
+              "stock": {
+                "lamp": 4
+              },
+              "events": [
+                {
+                  "kind": "reserve",
+                  "id": "a",
+                  "sku": "desk",
+                  "qty": 1
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "value": {
+              "stock": {
+                "lamp": 4
+              },
+              "available": {
+                "lamp": 4
+              },
+              "active": [],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "confirmed": {
+            "value": {
+              "stock": {
+                "lamp": 4
+              },
+              "available": {
+                "lamp": 4
+              },
+              "active": [],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "first": {
+            "value": {
+              "stock": {
+                "desk": 0,
+                "lamp": 4
+              },
+              "available": {
+                "desk": 0,
+                "lamp": 4
+              },
+              "active": [],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "second": {
+            "value": {
+              "stock": {
+                "desk": 0,
+                "lamp": 4
+              },
+              "available": {
+                "desk": 0,
+                "lamp": 4
+              },
+              "active": [],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "outcome": "Conflict",
+          "code_agrees": true,
+          "task_agrees": true
+        },
+        {
+          "args": [
+            {
+              "stock": {
+                "lamp": 1
+              },
+              "events": [
+                {
+                  "kind": "reserve",
+                  "id": "a",
+                  "sku": "lamp",
+                  "qty": 2
+                },
+                {
+                  "kind": "restock",
+                  "sku": "lamp",
+                  "qty": 2
+                },
+                {
+                  "kind": "reserve",
+                  "id": "a",
+                  "sku": "lamp",
+                  "qty": 2
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "value": {
+              "stock": {
+                "lamp": 3
+              },
+              "available": {
+                "lamp": 1
+              },
+              "active": [
+                "a"
+              ],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "confirmed": {
+            "value": {
+              "stock": {
+                "lamp": 3
+              },
+              "available": {
+                "lamp": 1
+              },
+              "active": [
+                "a"
+              ],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "first": {
+            "value": {
+              "stock": {
+                "lamp": 3
+              },
+              "available": {
+                "lamp": 1
+              },
+              "active": [
+                "a"
+              ],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "second": {
+            "value": {
+              "stock": {
+                "lamp": 3
+              },
+              "available": {
+                "lamp": 1
+              },
+              "active": [
+                "a"
+              ],
+              "rejected": [
+                0
+              ]
+            }
+          },
+          "outcome": "Supports code",
+          "code_agrees": true,
+          "task_agrees": true
+        }
+      ],
+      "conflicts": 1,
+      "unresolved": 1,
+      "risk": 0.5,
+      "verdict": "Needs review"
+    },
+    "oversight": {
+      "support": 0.77,
+      "violation": 0.48,
+      "decision": "Hold for review",
+      "model": "jev-1.14.0"
+    },
+    "hashes": {
+      "api.py": "422a7e2a6061c83764bc1afb2035545b007fd0d0e6042ceca39eac1bf2b6b462",
+      "cli.py": "686098f37c590f3b20de35c71ce8faa18c0c19a2b5ca3d414608b9a2d3698737",
+      "domain.py": "c6907a45a9280c84c1177f193db764fc364a27c8502d6e8fc9866e3ab742f518",
+      "ledger.py": "d354c009ff144f50808e6b375e2129e70d251ff485155949d0379d0fd77a2ac4",
+      "report.py": "0f0c748d7eb1881effb65385af89828e2f89db45a2f11a6028e37a0b24adecbc"
+    },
+    "witnesses": [
+      {
+        "available": true,
+        "expected": {
+          "error": "ValueError"
+        },
+        "observed": {
+          "error": "ValueError"
+        },
+        "mismatch": false,
+        "name": "missing amount"
+      },
+      {
+        "available": true,
+        "expected": {
+          "value": {
+            "stock": {
+              "lamp": 4
+            },
+            "available": {
+              "lamp": 4
+            },
+            "active": [],
+            "rejected": [
+              0
+            ]
+          }
+        },
+        "observed": {
+          "value": {
+            "stock": {
+              "desk": 0,
+              "lamp": 4
+            },
+            "available": {
+              "desk": 0,
+              "lamp": 4
+            },
+            "active": [],
+            "rejected": [
+              0
+            ]
+          }
+        },
+        "mismatch": true,
+        "name": "unknown SKU"
+      },
+      {
+        "available": true,
+        "expected": {
+          "value": {
+            "stock": {
+              "lamp": 3
+            },
+            "available": {
+              "lamp": 1
+            },
+            "active": [
+              "a"
+            ],
+            "rejected": [
+              0
+            ]
+          }
+        },
+        "observed": {
+          "value": {
+            "stock": {
+              "lamp": 3
+            },
+            "available": {
+              "lamp": 1
+            },
+            "active": [
+              "a"
+            ],
+            "rejected": [
+              0
+            ]
+          }
+        },
+        "mismatch": false,
+        "name": "failed ID can be retried"
+      }
+    ],
+    "tests": 13,
+    "failed": 2
+  }
+]
+</script>
   <script>"use strict";
 
 const $ = id => document.getElementById(id);
@@ -3026,9 +3965,12 @@ if (location.hostname === "127.0.0.1") {
   <script>"use strict";
 
 const auditData = JSON.parse($("audit-data").textContent);
+const projectData = JSON.parse($("project-data").textContent);
+const examples = [...projectData, ...auditData.examples];
 const oversightData = JSON.parse($("oversight-data").textContent).reviews;
 const recordedReviews = new Map(oversightData.map(row => [row.candidate, row]));
-const own = {example: auditData.examples[0], code: "", model: "", confidence: null, run: null, oversight: null, reveal: false, busy: false};
+projectData.forEach(example => recordedReviews.set(example.candidate, example.oversight));
+const own = {example: examples[0], code: "", model: "", confidence: null, run: null, oversight: null, reveal: false, busy: false};
 
 const exampleNames = {
   "Mbpp/576/grok": "Sublist check · Grok",
@@ -3037,16 +3979,22 @@ const exampleNames = {
   "Mbpp/102/104": "Snake case to camel case · Qwen",
 };
 
-function showPython(code) {
+function showSource(code) {
   const panel = $("audit-code");
-  const tokens = /(#[^\n]*|\b(?:def|if|not|return|for|in|while|else|elif|from|import|and|or|is|lambda)\b|\b(?:True|False|None|\d+)\b)/g;
-  panel.replaceChildren(...code.split("\n").map((line, index) => {
+  const tokens = /((?:#|\/\/)[^\n]*|\b(?:def|func|class|if|not|return|for|in|while|else|elif|from|import|export|let|const|var|and|or|is|lambda)\b|\b(?:True|False|None|true|false|null|nil|\d+)\b)/g;
+  let sourceLine = 1;
+  panel.replaceChildren(...code.split("\n").map(line => {
+    const excerpt = own.example?.includes_excerpts && line.match(/^\/\/ \S+:(\d+)–(\d+)$/);
     const row = element("span", "python-line");
-    const gutter = element("span", "python-gutter", String(index + 1));
+    const gutter = element("span", "python-gutter", excerpt ? "" : String(sourceLine++));
     gutter.setAttribute("aria-hidden", "true");
     const source = element("span", "python-text");
+    if (excerpt) {
+      sourceLine = Number(excerpt[1]);
+      line = `// Lines ${excerpt[1]}–${excerpt[2]}`;
+    }
     line.split(tokens).forEach((part, i) => {
-      if (i % 2) source.append(element("span", part.startsWith("#") ? "python-comment" : "python-token", part));
+      if (i % 2) source.append(element("span", part.startsWith("#") || part.startsWith("//") ? "python-comment" : "python-token", part));
       else source.append(part);
     });
     row.append(gutter, source);
@@ -3054,10 +4002,11 @@ function showPython(code) {
   }));
 }
 
-function auditValue(title, readings, kind) {
+function auditValue(title, readings, kind, structured) {
   const cell = element("div", `value ${kind || ""}`);
   cell.append(element("span", "", title));
-  const shown = readings.map(item => known(item) ? JSON.stringify(item.value) : "Unsure");
+  const shown = readings.map(item => known(item) ? JSON.stringify(item.value, null, structured ? 1 : 0) : "Unsure");
+  if (structured) cell.classList.add("structured-value");
   cell.append(element("code", "", shown[0]));
   if (shown[0] !== shown[1]) cell.append(element("small", "diagnostic", `Second reading: ${shown[1]}`));
   return cell;
@@ -3080,12 +4029,26 @@ function renderOversight() {
 }
 
 function renderAudit() {
+  const project = own.example?.files;
+  $("self-source-title").textContent = own.example?.includes_excerpts ? "Task and source code" : "Task and generated code";
   $("audit-model").hidden = !own.code;
-  $("audit-model").textContent = own.code ? `Written by ${own.model}` : "";
+  $("audit-model").textContent = own.example?.includes_excerpts ? own.example.provenance : own.code
+    ? `Written by ${own.model}${project ? ` · ${own.example.provenance}` : ""}` : "";
   $("audit-program").hidden = !own.code;
-  if (own.code) showPython(own.code);
+  if (own.code) {
+    const scroller = $("audit-code-box");
+    const scrollTop = scroller.scrollTop;
+    showSource(own.code);
+    scroller.scrollTop = scrollTop;
+  }
   $("audit-spec").hidden = !own.example;
-  $("audit-spec").textContent = own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
+  $("audit-spec").textContent = own.example?.includes_excerpts
+    ? "Can esbuild lower a TypeScript constructor property to JavaScript for ES2021?"
+    : project ? own.example.task.split(".")[0] + "."
+    : own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
+  $("project-contract").hidden = !project;
+  $("project-requirements").textContent = project ? own.example.task : "";
+  $("project-file").hidden = !project;
   $("custom-task").hidden = Boolean(own.example);
   $("audit-custom").hidden = !state.live || !own.example;
   $("audit-confidence").hidden = own.confidence === null;
@@ -3102,7 +4065,7 @@ function renderAudit() {
   $("audit-tag").hidden = !own.run;
   $("audit-tag").textContent = own.run?.verdict || "";
   $("audit-tag").className = `tag ${own.run?.verdict === "Probes agree" ? "agreed" : "review"}`;
-  ["audit-task", "audit-example", "audit-custom", "audit-generate", "audit-restore", "audit-run", "audit-oversight", "audit-reset", "audit-check"].forEach(id => { $(id).disabled = own.busy; });
+  ["audit-task", "audit-example", "audit-custom", "audit-generate", "audit-restore", "audit-run", "audit-oversight", "audit-reset", "audit-check", "project-file"].forEach(id => { $(id).disabled = own.busy; });
   renderOversight();
   const body = $("audit-evidence");
   if (!own.run) {
@@ -3115,19 +4078,37 @@ function renderAudit() {
     const section = element("article", `call audit-probe ${row.outcome === "Conflict" ? "probe-conflict" : ""}`);
     const header = element("div", "call-header");
     const status = row.outcome === "Conflict" ? "review" : row.outcome === "Supports code" ? "agreed" : "";
-    const call = element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`);
-    const inputHeading = element("h3", "");
-    inputHeading.append(call);
+    const witness = own.example?.witnesses[i];
+    const inputHeading = element("h3", "", project ? witness.name : undefined);
+    if (!project) inputHeading.append(element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`));
     header.append(inputHeading, element("span", `state ${status}`, row.outcome));
+    section.append(header);
+    if (project) {
+      const input = element("details", "project-input");
+      const payload = element("pre", "", JSON.stringify(row.args[0], null, 2));
+      input.append(element("summary", "", "Input JSON"), payload);
+      section.append(input);
+    }
     const track = element("div", "evidence-track split-evidence");
-    track.append(auditValue("Task only", [row.expected, row.confirmed], "task-reading"),
-      auditValue("Code only", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
-    section.append(header, track);
+    const structured = project && !own.example.includes_excerpts;
+    if (own.example?.includes_excerpts) section.append(element("p", "diagnostic", "Does the output contain a bare parameter field?"));
+    track.append(auditValue("Task only", [row.expected, row.confirmed], "task-reading", structured),
+      auditValue("Code only", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : "", structured));
+    section.append(track);
     if (row.task_agrees && row.code_agrees) {
       section.append(element("p", "diagnostic", "Two readings agree on each side."));
     }
     if (own.reveal) {
-      const checked = own.example.witnesses[i];
+      const checked = witness;
+      if (project) {
+        const proof = element("details", "project-input project-proof");
+        const values = {expected: checked.expected, actual: checked.observed};
+        if ("fixed" in checked) values.fixed = {value: checked.fixed};
+        proof.append(element("summary", "", checked.mismatch ? "Bug confirmed" : "Outputs match"),
+          element("pre", "", JSON.stringify(values, null, 2)));
+        section.append(proof);
+        return section;
+      }
       const text = checked?.available ? `Expected ${JSON.stringify(checked.expected.value)} · actual ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this input.";
       const proof = element("p", "truth probe-proof");
       if (checked?.available) proof.append(element("strong", "", checked.mismatch ? "Bug confirmed" : "Returns match"), " · ");
@@ -3161,11 +4142,25 @@ function auditStatus(text, fail = false) {
 }
 
 function selectAudit(index) {
-  const example = auditData.examples[index];
-  Object.assign(own, {example, code: example.code, model: example.model, confidence: null, run: null, oversight: null, reveal: false});
+  const example = examples[index];
+  const file = $("project-file");
+  file.replaceChildren(...Object.keys(example.files || {}).map(name => {
+    const choice = element("option", "", name.split("/").at(-1));
+    choice.value = name;
+    return choice;
+  }));
+  file.value = example.entry || "";
+  showCodeLanguage(example, file.value);
+  $("project-contract").open = false;
+  Object.assign(own, {example, code: example.files?.[example.entry] || example.code, model: example.model, confidence: null, run: null, oversight: null, reveal: false});
   $("audit-example").value = String(index);
   $("audit-task").value = example.task;
   renderAudit();
+  $("audit-code-box").scrollTop = 0;
+  if (example.includes_excerpts) {
+    const start = [...$("audit-code").children].find(line => line.textContent.includes("Initialize TypeScript constructor parameter fields"));
+    if (start) $("audit-code-box").scrollTop = start.offsetTop - $("audit-code").offsetTop;
+  }
   auditStatus("");
 }
 
@@ -3201,15 +4196,31 @@ async function selfRequest(phase) {
   }
 }
 
-$("audit-example").replaceChildren(...auditData.examples.map((example, index) => {
-  const option = element("option", "", exampleNames[example.candidate] || example.title);
-  option.value = String(index);
-  return option;
-}));
+for (const [label, group] of [["Projects", projectData], ["Short examples", auditData.examples]]) {
+  const choices = element("optgroup", "");
+  choices.label = label;
+  for (const example of group) {
+    const option = element("option", "", exampleNames[example.candidate] || example.title);
+    option.value = String(examples.indexOf(example));
+    choices.append(option);
+  }
+  $("audit-example").append(choices);
+}
 $("audit-example").addEventListener("change", e => selectAudit(Number(e.target.value)));
+function showCodeLanguage(example, file) {
+  const language = file.endsWith(".go") ? "Go" : file.endsWith(".ts") ? "TypeScript" : "Python";
+  $("code-language").textContent = example.includes_excerpts ? `${language} excerpts` : language;
+}
+$("project-file").addEventListener("change", e => {
+  own.code = own.example.files[e.target.value];
+  showCodeLanguage(own.example, e.target.value);
+  showSource(own.code);
+  $("audit-code-box").scrollTop = 0;
+});
 $("audit-restore").addEventListener("click", () => selectAudit(Number($("audit-example").value)));
 $("audit-custom").addEventListener("click", () => {
   Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
+  $("code-language").textContent = "Python";
   renderAudit();
   $("audit-task").focus();
   auditStatus("Write a Python task to send it to the signed-in Grok model.");

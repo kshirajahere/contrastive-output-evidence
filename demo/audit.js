@@ -1,9 +1,12 @@
 "use strict";
 
 const auditData = JSON.parse($("audit-data").textContent);
+const projectData = JSON.parse($("project-data").textContent);
+const examples = [...projectData, ...auditData.examples];
 const oversightData = JSON.parse($("oversight-data").textContent).reviews;
 const recordedReviews = new Map(oversightData.map(row => [row.candidate, row]));
-const own = {example: auditData.examples[0], code: "", model: "", confidence: null, run: null, oversight: null, reveal: false, busy: false};
+projectData.forEach(example => recordedReviews.set(example.candidate, example.oversight));
+const own = {example: examples[0], code: "", model: "", confidence: null, run: null, oversight: null, reveal: false, busy: false};
 
 const exampleNames = {
   "Mbpp/576/grok": "Sublist check · Grok",
@@ -12,16 +15,22 @@ const exampleNames = {
   "Mbpp/102/104": "Snake case to camel case · Qwen",
 };
 
-function showPython(code) {
+function showSource(code) {
   const panel = $("audit-code");
-  const tokens = /(#[^\n]*|\b(?:def|if|not|return|for|in|while|else|elif|from|import|and|or|is|lambda)\b|\b(?:True|False|None|\d+)\b)/g;
-  panel.replaceChildren(...code.split("\n").map((line, index) => {
+  const tokens = /((?:#|\/\/)[^\n]*|\b(?:def|func|class|if|not|return|for|in|while|else|elif|from|import|export|let|const|var|and|or|is|lambda)\b|\b(?:True|False|None|true|false|null|nil|\d+)\b)/g;
+  let sourceLine = 1;
+  panel.replaceChildren(...code.split("\n").map(line => {
+    const excerpt = own.example?.includes_excerpts && line.match(/^\/\/ \S+:(\d+)–(\d+)$/);
     const row = element("span", "python-line");
-    const gutter = element("span", "python-gutter", String(index + 1));
+    const gutter = element("span", "python-gutter", excerpt ? "" : String(sourceLine++));
     gutter.setAttribute("aria-hidden", "true");
     const source = element("span", "python-text");
+    if (excerpt) {
+      sourceLine = Number(excerpt[1]);
+      line = `// Lines ${excerpt[1]}–${excerpt[2]}`;
+    }
     line.split(tokens).forEach((part, i) => {
-      if (i % 2) source.append(element("span", part.startsWith("#") ? "python-comment" : "python-token", part));
+      if (i % 2) source.append(element("span", part.startsWith("#") || part.startsWith("//") ? "python-comment" : "python-token", part));
       else source.append(part);
     });
     row.append(gutter, source);
@@ -29,10 +38,11 @@ function showPython(code) {
   }));
 }
 
-function auditValue(title, readings, kind) {
+function auditValue(title, readings, kind, structured) {
   const cell = element("div", `value ${kind || ""}`);
   cell.append(element("span", "", title));
-  const shown = readings.map(item => known(item) ? JSON.stringify(item.value) : "Unsure");
+  const shown = readings.map(item => known(item) ? JSON.stringify(item.value, null, structured ? 1 : 0) : "Unsure");
+  if (structured) cell.classList.add("structured-value");
   cell.append(element("code", "", shown[0]));
   if (shown[0] !== shown[1]) cell.append(element("small", "diagnostic", `Second reading: ${shown[1]}`));
   return cell;
@@ -55,12 +65,26 @@ function renderOversight() {
 }
 
 function renderAudit() {
+  const project = own.example?.files;
+  $("self-source-title").textContent = own.example?.includes_excerpts ? "Task and source code" : "Task and generated code";
   $("audit-model").hidden = !own.code;
-  $("audit-model").textContent = own.code ? `Written by ${own.model}` : "";
+  $("audit-model").textContent = own.example?.includes_excerpts ? own.example.provenance : own.code
+    ? `Written by ${own.model}${project ? ` · ${own.example.provenance}` : ""}` : "";
   $("audit-program").hidden = !own.code;
-  if (own.code) showPython(own.code);
+  if (own.code) {
+    const scroller = $("audit-code-box");
+    const scrollTop = scroller.scrollTop;
+    showSource(own.code);
+    scroller.scrollTop = scrollTop;
+  }
   $("audit-spec").hidden = !own.example;
-  $("audit-spec").textContent = own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
+  $("audit-spec").textContent = own.example?.includes_excerpts
+    ? "Can esbuild lower a TypeScript constructor property to JavaScript for ES2021?"
+    : project ? own.example.task.split(".")[0] + "."
+    : own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
+  $("project-contract").hidden = !project;
+  $("project-requirements").textContent = project ? own.example.task : "";
+  $("project-file").hidden = !project;
   $("custom-task").hidden = Boolean(own.example);
   $("audit-custom").hidden = !state.live || !own.example;
   $("audit-confidence").hidden = own.confidence === null;
@@ -77,7 +101,7 @@ function renderAudit() {
   $("audit-tag").hidden = !own.run;
   $("audit-tag").textContent = own.run?.verdict || "";
   $("audit-tag").className = `tag ${own.run?.verdict === "Probes agree" ? "agreed" : "review"}`;
-  ["audit-task", "audit-example", "audit-custom", "audit-generate", "audit-restore", "audit-run", "audit-oversight", "audit-reset", "audit-check"].forEach(id => { $(id).disabled = own.busy; });
+  ["audit-task", "audit-example", "audit-custom", "audit-generate", "audit-restore", "audit-run", "audit-oversight", "audit-reset", "audit-check", "project-file"].forEach(id => { $(id).disabled = own.busy; });
   renderOversight();
   const body = $("audit-evidence");
   if (!own.run) {
@@ -90,19 +114,37 @@ function renderAudit() {
     const section = element("article", `call audit-probe ${row.outcome === "Conflict" ? "probe-conflict" : ""}`);
     const header = element("div", "call-header");
     const status = row.outcome === "Conflict" ? "review" : row.outcome === "Supports code" ? "agreed" : "";
-    const call = element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`);
-    const inputHeading = element("h3", "");
-    inputHeading.append(call);
+    const witness = own.example?.witnesses[i];
+    const inputHeading = element("h3", "", project ? witness.name : undefined);
+    if (!project) inputHeading.append(element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`));
     header.append(inputHeading, element("span", `state ${status}`, row.outcome));
+    section.append(header);
+    if (project) {
+      const input = element("details", "project-input");
+      const payload = element("pre", "", JSON.stringify(row.args[0], null, 2));
+      input.append(element("summary", "", "Input JSON"), payload);
+      section.append(input);
+    }
     const track = element("div", "evidence-track split-evidence");
-    track.append(auditValue("Task only", [row.expected, row.confirmed], "task-reading"),
-      auditValue("Code only", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
-    section.append(header, track);
+    const structured = project && !own.example.includes_excerpts;
+    if (own.example?.includes_excerpts) section.append(element("p", "diagnostic", "Does the output contain a bare parameter field?"));
+    track.append(auditValue("Task only", [row.expected, row.confirmed], "task-reading", structured),
+      auditValue("Code only", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : "", structured));
+    section.append(track);
     if (row.task_agrees && row.code_agrees) {
       section.append(element("p", "diagnostic", "Two readings agree on each side."));
     }
     if (own.reveal) {
-      const checked = own.example.witnesses[i];
+      const checked = witness;
+      if (project) {
+        const proof = element("details", "project-input project-proof");
+        const values = {expected: checked.expected, actual: checked.observed};
+        if ("fixed" in checked) values.fixed = {value: checked.fixed};
+        proof.append(element("summary", "", checked.mismatch ? "Bug confirmed" : "Outputs match"),
+          element("pre", "", JSON.stringify(values, null, 2)));
+        section.append(proof);
+        return section;
+      }
       const text = checked?.available ? `Expected ${JSON.stringify(checked.expected.value)} · actual ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this input.";
       const proof = element("p", "truth probe-proof");
       if (checked?.available) proof.append(element("strong", "", checked.mismatch ? "Bug confirmed" : "Returns match"), " · ");
@@ -136,11 +178,25 @@ function auditStatus(text, fail = false) {
 }
 
 function selectAudit(index) {
-  const example = auditData.examples[index];
-  Object.assign(own, {example, code: example.code, model: example.model, confidence: null, run: null, oversight: null, reveal: false});
+  const example = examples[index];
+  const file = $("project-file");
+  file.replaceChildren(...Object.keys(example.files || {}).map(name => {
+    const choice = element("option", "", name.split("/").at(-1));
+    choice.value = name;
+    return choice;
+  }));
+  file.value = example.entry || "";
+  showCodeLanguage(example, file.value);
+  $("project-contract").open = false;
+  Object.assign(own, {example, code: example.files?.[example.entry] || example.code, model: example.model, confidence: null, run: null, oversight: null, reveal: false});
   $("audit-example").value = String(index);
   $("audit-task").value = example.task;
   renderAudit();
+  $("audit-code-box").scrollTop = 0;
+  if (example.includes_excerpts) {
+    const start = [...$("audit-code").children].find(line => line.textContent.includes("Initialize TypeScript constructor parameter fields"));
+    if (start) $("audit-code-box").scrollTop = start.offsetTop - $("audit-code").offsetTop;
+  }
   auditStatus("");
 }
 
@@ -176,15 +232,31 @@ async function selfRequest(phase) {
   }
 }
 
-$("audit-example").replaceChildren(...auditData.examples.map((example, index) => {
-  const option = element("option", "", exampleNames[example.candidate] || example.title);
-  option.value = String(index);
-  return option;
-}));
+for (const [label, group] of [["Projects", projectData], ["Short examples", auditData.examples]]) {
+  const choices = element("optgroup", "");
+  choices.label = label;
+  for (const example of group) {
+    const option = element("option", "", exampleNames[example.candidate] || example.title);
+    option.value = String(examples.indexOf(example));
+    choices.append(option);
+  }
+  $("audit-example").append(choices);
+}
 $("audit-example").addEventListener("change", e => selectAudit(Number(e.target.value)));
+function showCodeLanguage(example, file) {
+  const language = file.endsWith(".go") ? "Go" : file.endsWith(".ts") ? "TypeScript" : "Python";
+  $("code-language").textContent = example.includes_excerpts ? `${language} excerpts` : language;
+}
+$("project-file").addEventListener("change", e => {
+  own.code = own.example.files[e.target.value];
+  showCodeLanguage(own.example, e.target.value);
+  showSource(own.code);
+  $("audit-code-box").scrollTop = 0;
+});
 $("audit-restore").addEventListener("click", () => selectAudit(Number($("audit-example").value)));
 $("audit-custom").addEventListener("click", () => {
   Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
+  $("code-language").textContent = "Python";
   renderAudit();
   $("audit-task").focus();
   auditStatus("Write a Python task to send it to the signed-in Grok model.");

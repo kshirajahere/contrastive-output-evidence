@@ -138,14 +138,21 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .task-spec { margin-top: 4px; color: var(--ink); font-size: 14px; white-space: pre-line; }
 .custom-task { display: grid; gap: 7px; margin-top: 4px; }
 .task-input textarea { width: 100%; resize: vertical; line-height: 1.45; }
-.code-caption { padding: 8px var(--inset); background: #19343f; color: #c9dbe1; font-size: 12px; }
+.code-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px var(--inset); background: #19343f; color: #c9dbe1; font-size: 12px; }
+#project-file { min-height: 34px; max-width: 72%; padding: 4px 26px 4px 8px; font-family: var(--mono); color: inherit; background: var(--navy); border-color: #718e99; }
+#project-contract, .project-input { color: var(--muted); font-size: 13px; }
+#project-contract summary, .project-input summary { color: var(--teal); font-weight: 650; }
+#project-requirements { padding-top: 6px; white-space: pre-line; }
+.project-input { margin-top: 6px; }
+.project-input pre { max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; padding: 8px; background: var(--paper); }
 .audit-program:has(+ [hidden]) .source-scroll { border-radius: 0 0 11px 11px; }
 .audit-program .source-scroll { scrollbar-color: #718e99 var(--navy); }
 .audit-program .source-scroll:focus-visible { outline-offset: -4px; }
-#audit-code { padding-block: 12px 16px; font-size: 14px; }
+#audit-code { position: relative; padding-block: 12px 16px; font-size: 14px; tab-size: 2; }
 #audit-code ::selection { background: #315e6b; color: var(--white); }
 .python-line { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; min-height: 1.58em; padding-right: var(--inset); }
 .python-gutter { color: #a0bdc8; text-align: right; user-select: none; }
+.audit-program:has(#project-file:not([hidden])) .python-gutter { font-size: 12px; }
 .python-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .python-token { color: #ade7d6; }
 .python-comment { color: #b6c5cb; }
@@ -160,6 +167,7 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .split-evidence .value + .value { border-inline-start: 1px solid var(--rule); }
 .split-evidence .value.wrong { background: var(--peach); }
 .split-evidence .value code { font-size: 16px; font-weight: 650; }
+.split-evidence .structured-value code { max-height: 230px; overflow: auto; white-space: pre-wrap; font-size: 12px; line-height: 1.45; }
 .split-evidence .diagnostic { display: block; margin-top: 3px; overflow-wrap: anywhere; }
 .probe-conflict .value code { font-size: clamp(1.1rem, 2.4vw, 1.65rem); }
 .task-reading { color: var(--teal); }

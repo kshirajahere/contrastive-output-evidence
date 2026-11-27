@@ -1,0 +1,56 @@
+{
+  "tasks": [
+    {
+      "id": "publish",
+      "duration": 3,
+      "deps": [
+        "qa",
+        "help"
+      ]
+    },
+    {
+      "id": "brief",
+      "duration": 2,
+      "deps": []
+    },
+    {
+      "id": "ui",
+      "duration": 5,
+      "deps": [
+        "brief"
+      ]
+    },
+    {
+      "id": "qa",
+      "duration": 2,
+      "deps": [
+        "ui",
+        "api"
+      ]
+    },
+    {
+      "id": "help",
+      "duration": 4,
+      "deps": [
+        "brief"
+      ]
+    },
+    {
+      "id": "api",
+      "duration": 7,
+      "deps": [
+        "brief"
+      ]
+    },
+    {
+      "id": "announce",
+      "duration": 1,
+      "deps": [
+        "publish"
+      ]
+    }
+  ],
+  "done": [
+    "brief"
+  ]
+}

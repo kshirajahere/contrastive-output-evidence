@@ -20,6 +20,7 @@ def render():
     html = (HERE / "index.html").read_text(encoding="utf-8")
     data = (HERE / "data.json").read_text(encoding="utf-8").replace("<", "\\u003c")
     audit = (HERE / "audit_data.json").read_text(encoding="utf-8").replace("<", "\\u003c")
+    projects = (HERE.parent / "project_cases" / "demo.json").read_text(encoding="utf-8").replace("<", "\\u003c")
     report_path = HERE.parent / "results" / "reviewer_gate_10000.json"
     report = json.loads(report_path.read_bytes())
     direct = {name: report["methods"][f"{name}_direct"]["within_auroc"] for name in ("grok", "jev", "qwen")}
@@ -30,7 +31,8 @@ def render():
             .replace("/* SCRIPT */", (HERE / "app.js").read_text(encoding="utf-8"))
             .replace("/* AUDIT SCRIPT */", (HERE / "audit.js").read_text(encoding="utf-8"))
             .replace("/* DATA */", data).replace("/* AUDIT DATA */", audit)
-            .replace("/* GATE DATA */", gate).replace("/* OVERSIGHT DATA */", recorded)).encode()
+            .replace("/* GATE DATA */", gate).replace("/* OVERSIGHT DATA */", recorded)
+            .replace("/* PROJECT DATA */", projects)).encode()
 
 
 class LabServer(ThreadingHTTPServer):
