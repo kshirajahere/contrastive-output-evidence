@@ -29,7 +29,10 @@
       <div class="workspace self-workspace">
         <section class="source-panel" aria-labelledby="self-source-title">
           <header class="panel-head">
-            <h2 id="self-source-title">Generated Python</h2>
+            <div>
+              <h2 id="self-source-title">Task and generated code</h2>
+              <p id="audit-model" hidden></p>
+            </div>
             <button class="text-button" type="button" id="audit-custom" hidden>Try your own task</button>
           </header>
           <div class="task-input">
@@ -45,8 +48,10 @@
               </div>
             </div>
           </div>
-          <div class="source-scroll" id="audit-code-box" tabindex="0" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
-          <p id="audit-model" class="source-footer"></p>
+          <div class="audit-program" id="audit-program" hidden>
+            <div class="code-caption">Python</div>
+            <div class="source-scroll" id="audit-code-box" tabindex="0" role="region" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
+          </div>
           <p id="audit-confidence" class="source-footer" hidden></p>
         </section>
         <section class="review-panel" aria-labelledby="self-review-title">

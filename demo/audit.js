@@ -58,7 +58,7 @@ function renderOversight() {
 function renderAudit() {
   $("audit-model").hidden = !own.code;
   $("audit-model").textContent = own.code ? `Written by ${own.model}` : "";
-  $("audit-code-box").hidden = !own.code;
+  $("audit-program").hidden = !own.code;
   if (own.code) showPython(own.code);
   $("audit-spec").hidden = !own.example;
   $("audit-spec").textContent = own.example?.task.split("\nPython signature:")[0].replace("Write a python function", "Write a Python function") || "";
