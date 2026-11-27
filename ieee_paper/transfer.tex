@@ -1,0 +1,33 @@
+\subsection{Transfer Across Review Models}
+\label{sec:transfer}
+
+\paragraph{Exact continuation scoring}
+We repeat the scoring stage with the IBM Granite 3.3 2B Instruct checkpoint \cite{granite33}, keeping the Qwen-generated proposal panel fixed. Granite uses its native tokenizer and chat template with thinking disabled, and runs in FP32 on an NVIDIA L40S. It scores both targets under full, empty, and signature-only contexts. Its raw-likelihood, options, and direct-review baselines use the same checkpoint.
+
+\begin{table}[t]
+\centering
+\caption{Both Outputs Correct by Model and Input Panel}
+\label{tab:transfer}
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+Reviewer & Panel & Pairs & Choices & Contrast \\
+\midrule
+Qwen & Proposed & 53 & 20 & 32 \\
+Granite & Proposed & 53 & 21 & 18 \\
+Qwen & Published & 137 & 38 & 65 \\
+Granite & Published & 137 & 33 & 35 \\
+Grok & Hosted subset & 40 & 39 & 39 \\
+Grok & Audited subset & 33 & 33 & 32 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Qwen and Granite use token probabilities. Grok uses self-reported scores and the audited subset excludes tasks with tool-assisted input inspection.
+\end{table}
+
+On the 137 published-input swaps, Granite gets both outputs right for 35 pairs with COE and 33 with recognition, a 1.5-point gain (\(-9.8\) to \(13.2\)). Its raw likelihood gets 36 correct. On the very same pairs, the Qwen gain is 18.2 points greater than Granite's (2.9 to 33.1) in an exploratory paired task bootstrap. Averaging gains equally across parent tasks gives 18.2 points for Qwen and 1.5 for Granite. On planner calls, Granite gets 18/53 with COE versus 21/53 with recognition. Its whole-suite candidate ranking is 58.4\% for COE, 57.7\% for recognition, and 57.7\% for direct review. At half coverage on reference-assisted calls, Granite COE earns 112/205 versus 96/205 for the neither-aware baseline, a difference of 7.8 points (\(-3.5\) to \(17.3\)).
+
+\paragraph{Hosted-model transfer}
+The Grok serving interface provides generated text without the arbitrary continuation likelihoods required by COE \cite{xai_models}. We test a black-box variant on 40 hash-selected published-input swaps from distinct tasks. Six separate Grok 4.7 Fast sessions at medium effort read shuffled, blinded prompts. Four sessions each rate a single value at a time, covering two values under full and withheld source. The other two report option scores for order-balanced recognition. Each reply uses a 0--100 scale. We average scores for identical masked contexts. The contrast for a value is the full-context log score minus its masked counterpart, after adding one to each score. We instruct each session to reason statically. Each session rates a batch of cases, and scores are self-reported.
+
+Grok's contrast, unadjusted single-value scores, and order-balanced choices each get both outputs right on 39/40 swaps. The Qwen methods range from 10/40 for choices to 23/40 for COE on those same swaps. Two Grok sessions used shell commands to compute input properties such as length despite static-reasoning instructions. The session logs show no candidate execution. Excluding seven directly affected tasks from those same sessions leaves 33 swaps. Grok recognition is correct on all 33 and the other two methods on 32. The pilot is descriptive and shows no incremental benefit for the hosted contrast on this panel.

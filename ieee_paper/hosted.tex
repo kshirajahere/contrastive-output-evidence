@@ -1,0 +1,35 @@
+\section{Concrete Return Agreement for Hosted Reviewers}
+\label{sec:concrete}
+
+Hosted reviewers can emit a correct change verdict from a wrong estimate of the post-edit return. We elicit return predictions and derive the verdict deterministically. Let $v_0$ be the original return and $a$ and $b$ be the two predicted values. Concrete return agreement commits if both values are known, $a\approx b$, and the two comparisons with $v_0$ give the same verdict. The probe comparator from Section~\ref{sec:evaluation} preserves boolean and null types, recurses into JSON containers, and applies \texttt{math.isclose} with relative tolerance $10^{-5}$ and absolute tolerance $10^{-6}$ to numeric leaves. We use it for prediction agreement, change labels, and oracle grading. A committed decision releases Grok's value and the common verdict. We compare against agreement on direct verdicts and on verdicts derived from the same predictions.
+
+\subsection{Two Blinded Panels}
+
+The T3 sessions request Grok 4.6 and GPT-6.2-Sol at medium reasoning effort. T3 records the executed model ID for GPT and the configured ID for Grok. Each session reads the original source, line replacement, two calls, and their common original return. Edited returns and change labels are withheld. We request separate change verdicts or post-edit JSON values, allowing an unknown response. Each panel uses eight separate sessions. Their activity records show one read per session, including across both fragments of two resumed pilot verdict sessions. The sanitized local exports preserve event order, model settings, and the input and final-answer digests.
+
+The first panel samples 24 MBPP+ and eight CPython functions by hash from Section~\ref{sec:local}. Each has exactly one changed return. We then freeze a challenge with eight functions each with zero, one, or two changed returns. It retains edits from Section~\ref{sec:local} on parents disjoint from the first pilot. We fill the least populous eligible change category first, use each parent once, and prefer functions with more control-flow and call sites, breaking ties by hash. The 19 MBPP+ and five CPython functions pass a fresh check of all 96 source--call outcomes. The reported coverage and errors summarize two fixed batches per arm.
+
+\subsection{Verdict Accuracy and Return Coverage}
+
+\begin{table}[t]
+\centering
+\caption{Cross-Model Agreement on the 48-Call Challenge}
+\label{tab:hosted}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Agreement criterion & Released & Wrong verdict & Wrong value \\
+\midrule
+Direct verdict & 47 & 0 & \textemdash \\
+Return-derived verdict & 47 & 0 & \textemdash \\
+Derived + Grok value & 47 & 0 & 2 \\
+Concrete return & 42 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Error counts are among released calls. The replay with Grok's value releases it whenever derived verdicts agree. Concrete agreement also requires the predicted values to agree.
+\end{table}
+
+On the 32-pair pilot, each model gets all 64 verdicts right in both interfaces. GPT matches 64 returns and Grok matches 63. Concrete agreement releases 63 correct values. On the challenge, each model answers 47 calls correctly on both verdict endpoints and abstains on the same remaining call. GPT's 47 values contain three errors and Grok's contain two. These errors involve five changed calls across three functions. For example, an edited selection routine returns 50 where the original returns 10. The models agree on the change while predicting 50 and 200.
+
+Concrete agreement releases 18/24 affected and 24/24 unchanged calls, with 19/24 and 23/24 releases in the two batches. It covers both calls on 20 functions, versus 23 for verdict agreement (Table~\ref{tab:hosted}). All five value disagreements occur in the first batch. All 42 released values match the oracle. In a replay using the same predicted values, releasing Grok's value whenever only the derived verdicts agree would release 47 values with two errors. Concrete agreement withholds these two errors and three correct Grok values. These are descriptive counts from fixed predictions and two shared batch contexts.

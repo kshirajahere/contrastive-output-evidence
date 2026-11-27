@@ -1,0 +1,471 @@
+{
+  "cases": [
+    {
+      "before": "def audited_function(arr):\n    ret = max_ending = min_ending = (arr[0], arr[0])\n    for n in arr[1:]:\n        if n > max_ending[1]:\n            max_ending = max((max_ending[0] * n, n), max_ending, key=lambda x: x[0])\n        else:\n            max_ending = (n, n)\n        if n > min_ending[1]:\n            min_ending = min((min_ending[0] * n, n), min_ending, key=lambda x: x[0])\n        else:\n            min_ending = (n, n)\n        ret = max(ret, max_ending, min_ending, key=lambda x: x[0])\n    return ret[0]",
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              9,
+              -8,
+              7,
+              7,
+              6,
+              2,
+              5,
+              4,
+              50,
+              9
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              10,
+              9,
+              7,
+              6,
+              5,
+              4,
+              3
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "a66d536db50f",
+      "line": 8,
+      "original_return": 10,
+      "replacement": "        if n < min_ending[1]:",
+      "parent": "Mbpp/468",
+      "dataset": "MBPP+",
+      "title": "Wrong value, right verdict",
+      "note": "The edit flips the comparison in the minimum-tracking branch.",
+      "actual": [
+        50,
+        10
+      ],
+      "changed": [
+        true,
+        false
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            true,
+            false
+          ],
+          "returns": [
+            {
+              "value": 50
+            },
+            {
+              "value": 10
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            true,
+            false
+          ],
+          "returns": [
+            {
+              "value": 200
+            },
+            {
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "def audited_function(arr):\n    inv_count = 0\n    for i in range(len(arr)):\n        for j in range(i + 1, len(arr)):\n            if arr[i] > arr[j]:\n                inv_count += 1\n    return inv_count",
+      "calls": [
+        {
+          "args": [
+            [
+              100,
+              90,
+              80,
+              70,
+              60,
+              50,
+              40,
+              30,
+              20,
+              10
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              33,
+              77,
+              63,
+              91,
+              28,
+              4,
+              10,
+              50,
+              73,
+              3,
+              48,
+              19,
+              63
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "f61d2b1d050c",
+      "line": 5,
+      "original_return": 45,
+      "replacement": "            if arr[i] >= arr[j]:",
+      "parent": "Mbpp/296",
+      "dataset": "MBPP+",
+      "title": "Counting a duplicate",
+      "note": "Changing > to >= now counts equal pairs as well as inversions.",
+      "actual": [
+        45,
+        46
+      ],
+      "changed": [
+        false,
+        true
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            false,
+            true
+          ],
+          "returns": [
+            {
+              "value": 45
+            },
+            {
+              "value": 46
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            false,
+            true
+          ],
+          "returns": [
+            {
+              "value": 45
+            },
+            {
+              "value": 46
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "from heapq import _heapify_max, heapify, heapreplace, _heapreplace_max\n\ndef audited_function(n, iterable, key=None):\n    if n == 1:\n        it = iter(iterable)\n        sentinel = object()\n        result = max(it, default=sentinel, key=key)\n        return [] if result is sentinel else [result]\n    try:\n        size = len(iterable)\n    except (TypeError, AttributeError):\n        pass\n    else:\n        if n >= size:\n            return sorted(iterable, key=key, reverse=True)[:n]\n    if key is None:\n        it = iter(iterable)\n        result = [(elem, i) for i, elem in zip(range(0, -n, -1), it)]\n        if not result:\n            return result\n        heapify(result)\n        top = result[0][0]\n        order = -n\n        _heapreplace = heapreplace\n        for elem in it:\n            if top < elem:\n                _heapreplace(result, (elem, order))\n                top, _order = result[0]\n                order -= 1\n        result.sort(reverse=True)\n        return [elem for elem, order in result]\n    it = iter(iterable)\n    result = [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]\n    if not result:\n        return result\n    heapify(result)\n    top = result[0][0]\n    order = -n\n    _heapreplace = heapreplace\n    for elem in it:\n        k = key(elem)\n        if top < k:\n            _heapreplace(result, (k, order, elem))\n            top, _order, _elem = result[0]\n            order -= 1\n    result.sort(reverse=True)\n    return [elem for k, order, elem in result]",
+      "calls": [
+        {
+          "args": [
+            2,
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            2,
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              2
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "01fb7e75368b",
+      "line": 7,
+      "original_return": [
+        2,
+        1
+      ],
+      "replacement": "        result = min(it, default=sentinel, key=key)",
+      "parent": "heapq.nlargest",
+      "dataset": "CPython",
+      "title": "An untouched branch",
+      "note": "Both calls ask for two items, so neither enters the edited n == 1 branch.",
+      "actual": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "changed": [
+        false,
+        false
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            false,
+            false
+          ],
+          "returns": [
+            {
+              "value": [
+                2,
+                1
+              ]
+            },
+            {
+              "value": [
+                2,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            false,
+            false
+          ],
+          "returns": [
+            {
+              "value": [
+                2,
+                1
+              ]
+            },
+            {
+              "value": [
+                2,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "def audited_function(n1, n2):\n    return sum([abs(int(c1) - int(c2)) for c1, c2 in zip(str(n1), str(n2))])",
+      "calls": [
+        {
+          "args": [
+            456788,
+            456788
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            456789,
+            456789
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "ffc189225913",
+      "line": 2,
+      "original_return": 0,
+      "replacement": "    return sum([abs(int(c1) + int(c2)) for c1, c2 in zip(str(n1), str(n2))])",
+      "parent": "Mbpp/558",
+      "dataset": "MBPP+",
+      "title": "Both calls change",
+      "note": "The function adds corresponding digits where it used to subtract them.",
+      "actual": [
+        76,
+        78
+      ],
+      "changed": [
+        true,
+        true
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            true,
+            true
+          ],
+          "returns": [
+            {
+              "value": 76
+            },
+            {
+              "value": 78
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            true,
+            true
+          ],
+          "returns": [
+            {
+              "value": 76
+            },
+            {
+              "value": 78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "import math\n\ndef audited_function(n):\n    cnt = 0\n    for i in range(1, int(math.sqrt(n)) + 1):\n        if n % i == 0:\n            if n / i == i:\n                cnt = cnt + 1\n            else:\n                cnt = cnt + 2\n    return cnt % 2 == 0",
+      "calls": [
+        {
+          "args": [
+            27
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            987654323
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "9db6dbcddb20",
+      "line": 7,
+      "original_return": true,
+      "replacement": "            if n / i != i:",
+      "parent": "Mbpp/781",
+      "dataset": "MBPP+",
+      "title": "A model abstention",
+      "note": "This edit changes the rule for counting divisors. The reviewers can leave a call unresolved.",
+      "actual": [
+        true,
+        false
+      ],
+      "changed": [
+        false,
+        true
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            false,
+            null
+          ],
+          "returns": [
+            {
+              "value": true
+            },
+            {
+              "unknown": true
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            false,
+            null
+          ],
+          "returns": [
+            {
+              "value": true
+            },
+            {
+              "unknown": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "study": {
+    "models": [
+      "Grok 4.6",
+      "GPT-6.2-Sol"
+    ],
+    "calls": 48,
+    "gates": {
+      "derived_verdict_agreement": {
+        "committed": 47,
+        "pairs_both_correct": 23,
+        "pairs_fully_committed": 23,
+        "wrong_return_if_first_released": 2,
+        "wrong_verdict": 0
+      },
+      "direct_agreement": {
+        "committed": 47,
+        "pairs_both_correct": 23,
+        "pairs_fully_committed": 23,
+        "wrong_verdict": 0
+      },
+      "return_agreement": {
+        "committed": 42,
+        "committed_changed": 18,
+        "pairs_both_correct": 20,
+        "pairs_fully_committed": 20,
+        "rejected_agreeing_verdicts": 5,
+        "wrong_return": 0,
+        "wrong_verdict": 0
+      }
+    },
+    "qwen": [
+      {
+        "label": "Reference-assisted",
+        "total": 137,
+        "standalone": 57,
+        "displayed": 33
+      },
+      {
+        "label": "Planner-assisted",
+        "total": 53,
+        "standalone": 29,
+        "displayed": 12
+      }
+    ]
+  },
+  "source_sha256": {
+    "work/hosted_hard/batch0.json": "00b580b5a188f317d2e3e4673de35e0c3f2582879462daec57d506f1cac28485",
+    "work/hosted_hard/key0.json": "0a9476b6c6efac0f1ed78ef68a3695d3c2c39dda21bccbb92504b24e0711a7be",
+    "work/hosted_hard/grok-4.6_verdict_0.json": "91df8f308492ef5895c939dbb294c4577effd326a1fe1cbd3ed8fb56e854e9e4",
+    "work/hosted_hard/gpt-6.2-sol_verdict_0.json": "91df8f308492ef5895c939dbb294c4577effd326a1fe1cbd3ed8fb56e854e9e4",
+    "work/hosted_hard/grok-4.6_returns_0.json": "61dc81e9e04592ba8c17c66f37337748758b71643bdb01f72716b9f733edc950",
+    "work/hosted_hard/gpt-6.2-sol_returns_0.json": "22de7413445a0f4211c22e7eac7b8106e7c20169a5f4d25e4b2725e9771b3583",
+    "work/hosted_hard/batch1.json": "642969c0993db794b2ffae03d0b0fb1c3c9abc02d5c2fb8c4d46ac97b09d7351",
+    "work/hosted_hard/key1.json": "7eced49204f4d58ed7ebab5412b616a22ff9ca1537a87b3c53ad5046a716dfa2",
+    "work/hosted_hard/grok-4.6_verdict_1.json": "df6b207ca13c8490572454dc14eff6ff2c1974580a10d78fc2a05dc0a91c6b4c",
+    "work/hosted_hard/gpt-6.2-sol_verdict_1.json": "df6b207ca13c8490572454dc14eff6ff2c1974580a10d78fc2a05dc0a91c6b4c",
+    "work/hosted_hard/grok-4.6_returns_1.json": "60801403fb47e2899e08e759c94999be070f77652d564759e57d7b1eea442c30",
+    "work/hosted_hard/gpt-6.2-sol_returns_1.json": "60801403fb47e2899e08e759c94999be070f77652d564759e57d7b1eea442c30",
+    "results/hosted_hard_metrics.json": "515e152a57539bf892865400d565926ba99f0f0ef606897bf4735b59fa2d08dc",
+    "results/option_context_metrics.json": "a49e5dbd04409d493a1e167560546033972d2a358f2760d66b30a66e8526ef26"
+  }
+}

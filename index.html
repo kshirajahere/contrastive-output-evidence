@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try an execution-free code review. Inspect a Python edit, compare model predictions, and reveal a verified return.">
+  <title>Contrastive Output Evidence | Review Lab</title>
+  <style>:root {
+  color-scheme: light;
+  --paper: #f1f5f6;
+  --white: #fff;
+  --ink: #122a36;
+  --muted: #4d6470;
+  --rule: #d5e1e5;
+  --teal: #146b65;
+  --mint: #e2f3ee;
+  --amber: #8b4819;
+  --peach: #fff0de;
+  --navy: #102632;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--sans); }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; }
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: progress; opacity: .65; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
+textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #207c9b; outline-offset: 3px; }
+h1, h2, h3, p, pre { margin: 0; }
+code, pre, .tag { font-family: var(--mono); }
+.shell, .nav-wrap { width: min(1280px, calc(100% - 88px)); margin-inline: auto; }
+
+.site-nav { background: var(--white); border-bottom: 1px solid var(--rule); }
+.nav-wrap { min-height: 67px; display: flex; align-items: center; gap: 30px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 670; text-decoration: none; letter-spacing: -.025em; }
+.brand-mark { width: 27px; height: 24px; display: grid; gap: 5px; align-content: center; }
+.brand-mark i { display: block; width: 77%; height: 4px; background: var(--teal); border-radius: 1px; }
+.brand-mark i + i { justify-self: end; background: #c77b42; }
+nav { display: flex; align-self: stretch; gap: 24px; margin-left: auto; }
+nav a { display: flex; align-items: center; color: var(--muted); border-bottom: 2px solid transparent; font-size: 14px; text-decoration: none; white-space: nowrap; }
+nav a[aria-current] { color: var(--teal); border-color: var(--teal); font-weight: 650; }
+.mode { display: flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid var(--rule); border-radius: 99px; background: var(--paper); color: var(--muted); font-size: 12px; white-space: nowrap; }
+.mode::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #69848a; }
+.mode[data-live="true"]::before { background: var(--teal); }
+
+.intro { padding: 44px 0 30px; }
+.intro h1 { font: 400 clamp(2.5rem, 5vw, 4.9rem)/1.04 Georgia, serif; letter-spacing: -.07em; }
+.intro p { margin-top: 14px; color: var(--muted); font-size: clamp(1rem, 1.55vw, 1.2rem); max-width: 680px; }
+.case-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; margin-bottom: 14px; }
+.case-picker { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 650; }
+select, input, textarea { min-width: 0; border: 1px solid #c6d6dc; border-radius: 6px; padding: 8px 11px; background: var(--white); color: var(--ink); }
+select { max-width: 100%; padding-right: 26px; }
+button { border-radius: 6px; padding: 10px 13px; font-size: 14px; font-weight: 650; min-height: 42px; }
+.primary { background: var(--teal); color: white; border: 1px solid var(--teal); display: inline-flex; align-items: center; gap: 10px; }
+.primary:hover:not(:disabled) { background: #0f544f; }
+.secondary { color: var(--teal); background: var(--white); border: 1px solid #91b7b5; }
+.secondary:hover:not(:disabled) { background: var(--mint); }
+.text-button { background: transparent; color: var(--teal); border: 1px solid transparent; }
+.text-button:hover:not(:disabled) { text-decoration: underline; }
+
+.workspace { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+.source-panel, .review-panel, .study-panel { overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; background: var(--white); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 19px; border-bottom: 1px solid var(--rule); }
+h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
+.panel-head p { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.tag { flex-shrink: 0; white-space: nowrap; padding: 4px 7px; color: #41606e; background: #e9f0f2; border-radius: 4px; font-size: 11px; }
+.source-scroll { background: var(--navy); color: #e4eef0; max-height: 420px; overflow: auto; }
+.source-scroll pre { padding-block: 12px; font: 13px/1.58 var(--mono); }
+.code-line { display: flex; align-items: baseline; min-height: 1.57em; padding-right: 14px; }
+.code-line > span:last-child { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gutter { width: 48px; flex: 0 0 48px; color: #a0bdc8; text-align: right; margin-right: 12px; user-select: none; }
+.removed { background: #452b2b; color: #ffe5dd; }
+.added { background: #17483e; color: #d6f7ec; }
+.removed .gutter, .added .gutter { color: inherit; }
+.code-more { color: #c3dfe8; margin-left: 54px; }
+.source-footer { color: var(--muted); padding: 10px 19px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.source-footer span { font: 600 14px var(--mono); color: #86342b; }
+.source-footer span + span { color: var(--teal); margin-left: 10px; }
+
+.review-rows { padding: 0 19px; }
+.call { padding: 15px 0; border-bottom: 1px solid var(--rule); }
+.call:last-child { border-bottom: 0; }
+.call-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
+.call-header h3 { font-size: 15px; }
+.call-input { display: block; overflow-wrap: anywhere; font-size: 13px; color: var(--muted); }
+.evidence-track { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 11px; }
+.value { min-width: 0; background: #f0f5f6; border-radius: 6px; padding: 8px 9px; }
+.value span { color: var(--muted); display: block; font-size: 11px; line-height: 1.2; }
+.value code { display: block; margin-top: 3px; overflow-wrap: anywhere; font-size: 15px; line-height: 1.3; }
+.value.pending code { color: #607882; }
+.value.wrong { background: var(--peach); color: var(--amber); }
+.value.match { background: var(--mint); color: var(--teal); }
+.state { border-radius: 99px; padding: 3px 8px; font-size: 11px; font-weight: 650; white-space: nowrap; color: var(--muted); background: #e9f0f2; }
+.state.review { background: var(--peach); color: var(--amber); }
+.state.agreed { background: var(--mint); color: var(--teal); }
+.diagnostic { color: var(--muted); font-size: 12px; margin-top: 7px; }
+.truth { font-size: 13px; line-height: 1.5; margin-top: 8px; }
+.truth code { overflow-wrap: anywhere; }
+.control-area { border-top: 1px solid var(--rule); padding: 13px 19px; background: #fcfefe; }
+.review-actions, .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.status { margin-top: 8px; min-height: 1.45em; color: var(--muted); font-size: 12px; }
+.status[data-error="true"] { color: #8a332a; }
+
+.editor { border-top: 1px solid var(--rule); padding: 15px 19px; }
+.editor label { display: block; color: var(--muted); margin-top: 9px; font-size: 12px; font-weight: 650; }
+.editor label:first-child { margin-top: 0; }
+.editor textarea, .editor input { display: block; width: 100%; margin-top: 4px; font: 12px/1.5 var(--mono); }
+.line-editor { display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+.line-editor label:first-child { margin-top: 9px; }
+.input-help { margin-top: 7px; font-size: 12px; color: var(--muted); }
+.editor-error { color: #8a332a; }
+.editor-actions { margin-top: 12px; }
+.method { margin-block: 19px 38px; border-top: 1px solid var(--rule); padding-top: 12px; color: var(--muted); font-size: 14px; }
+.method summary { color: var(--teal); font-weight: 650; }
+.method ol { padding-left: 24px; margin-bottom: 8px; }
+
+.results-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 20px; }
+.study-panel { padding: 22px; }
+.study-caption, .study-note, .scope { color: var(--muted); font-size: 14px; }
+.study-caption { margin-top: 5px; }
+.study-note { margin-top: 18px; padding-top: 13px; border-top: 1px solid var(--rule); }
+.chart { display: grid; gap: 12px; margin-top: 18px; }
+.chart-row { display: grid; gap: 5px; }
+.bar-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
+.bar-label span { flex-shrink: 0; font-family: var(--mono); }
+.meter { height: 12px; border-radius: 3px; background: #e7eff1; overflow: hidden; }
+.meter div { width: var(--fraction); height: 100%; background: var(--teal); }
+.meter .muted-bar { background: #577985; }
+.meter .displayed-bar { background: #af632e; }
+.chart h3 { font-size: 14px; margin-top: 4px; }
+.scope { margin: 18px 0 40px; }
+.audit-steps { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0 0 12px; margin-bottom: 13px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+.audit-steps [aria-current] { color: var(--teal); font-weight: 700; }
+.task-input { display: grid; gap: 6px; padding: 14px 19px 17px; }
+.task-input label { color: var(--muted); font-size: 12px; font-weight: 650; }
+.task-input textarea { resize: vertical; line-height: 1.45; }
+#audit-code { padding: 13px 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.audit-evidence { padding: 0 19px; }
+.audit-empty { padding: 21px 0; min-height: 124px; color: var(--muted); }
+.audit-summary { padding-top: 11px; font-size: 13px; color: var(--muted); }
+.split-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.split-evidence .diagnostic { display: block; overflow-wrap: anywhere; }
+.audit-offline { background: var(--paper); border-radius: 6px; margin-bottom: 13px; padding: 9px 12px; font-size: 13px; }
+.tag.review { color: var(--amber); background: var(--peach); }
+.self-study { grid-column: 1 / -1; }
+footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 960px) {
+  .shell, .nav-wrap { width: calc(100% - 44px); }
+  .nav-wrap { gap: 14px; }
+  .workspace { gap: 12px; }
+  .panel-head, .control-area, .source-footer { padding-inline: 14px; }
+  .review-rows { padding-inline: 14px; }
+}
+@media (max-width: 720px) {
+  .shell, .nav-wrap { width: calc(100% - 28px); }
+  .nav-wrap { min-height: 56px; flex-wrap: wrap; gap: 8px 12px; padding-block: 10px 0; }
+  .brand { font-size: 14px; }
+  .brand-mark { width: 22px; }
+  .mode { margin-left: auto; }
+  nav { order: 3; width: 100%; margin: 0; gap: 18px; }
+  nav a { padding-block: 5px 7px; }
+  .intro { padding-block: 28px 20px; }
+  .workspace, .results-grid { grid-template-columns: minmax(0, 1fr); }
+  .source-scroll { max-height: 300px; }
+  .case-picker { min-width: 0; }
+  .case-picker select { min-width: 0; }
+  .case-bar { gap: 3px 10px; }
+  .case-bar button { padding-inline: 4px; }
+}
+</style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-wrap">
+      <a class="brand" href="#self" aria-label="Contrastive Output Evidence, Self-audit">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <span>Contrastive Output Evidence</span>
+      </a>
+      <nav aria-label="Project sections">
+        <a href="#self" aria-current="page">Self-audit</a>
+        <a href="#lab">Edit review</a>
+        <a href="#results">Study results</a>
+      </nav>
+      <span class="mode" id="mode">Saved replay</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="self" aria-labelledby="self-title">
+      <div class="intro">
+        <h1 id="self-title">Can AI catch its own bug?</h1>
+        <p>Ask one model to write a function and check its behavior. It sees the task and its own code. It never runs the program.</p>
+      </div>
+      <div class="audit-steps" aria-label="Audit stages">
+        <span id="stage-code" aria-current="step">1. Write code</span><span id="stage-audit">2. Compare readings</span><span id="stage-check">3. Reveal offline evidence</span>
+      </div>
+      <div class="workspace self-workspace">
+        <section class="source-panel" aria-labelledby="self-source-title">
+          <header class="panel-head"><div><h2 id="self-source-title">Python task</h2><p id="audit-model"></p></div></header>
+          <div class="task-input">
+            <label for="audit-example">Recorded example</label>
+            <select id="audit-example"></select>
+            <label for="audit-task">Task description</label>
+            <textarea id="audit-task" rows="4" spellcheck="true" maxlength="2200"></textarea>
+            <div class="review-actions">
+              <button class="primary" type="button" id="audit-generate" hidden>Generate code <span aria-hidden="true">&#8594;</span></button>
+              <button class="secondary" type="button" id="audit-restore" hidden>Restore example</button>
+            </div>
+          </div>
+          <div class="source-scroll" id="audit-code-box" tabindex="0" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
+          <p id="audit-confidence" class="source-footer" hidden></p>
+        </section>
+        <section class="review-panel" aria-labelledby="self-review-title">
+          <header class="panel-head"><div><h2 id="self-review-title">Self-audit</h2><p>Same model, separate readings</p></div><span class="tag" id="audit-tag">Awaiting review</span></header>
+          <div id="audit-evidence" class="audit-evidence"></div>
+          <div class="control-area">
+            <div class="review-actions">
+              <button class="primary" id="audit-run" type="button">Run recorded audit <span aria-hidden="true">&#8594;</span></button>
+              <button class="secondary" id="audit-check" type="button" hidden>Reveal offline check</button>
+              <button class="text-button" id="audit-reset" type="button" hidden>Reset</button>
+            </div>
+            <div class="status" id="audit-status" role="status"></div>
+          </div>
+        </section>
+      </div>
+      <details class="method" id="self-method">
+        <summary>How the self-audit separates the task from the code</summary>
+        <ol>
+          <li>From the task alone, the model proposes up to three inputs and predicts what the function should return. A fresh task-only reading double-checks those predictions.</li>
+          <li>Two code-only readings trace the same inputs, in forward and reverse order. They never see the task or its predicted answers.</li>
+          <li>When both task readings agree and both code readings agree, compare them. A mismatch flags a potential bug. Missing or unstable readings remain uncertain.</li>
+        </ol>
+        <p>Agreement covers the chosen probes. The model can still make the same mistake in both readings. Live reviews send the task and code to the signed-in model.</p>
+      </details>
+    </section>
+    <section id="lab" hidden aria-labelledby="lab-title">
+      <div class="intro">
+        <h1 id="lab-title">Review before you run.</h1>
+        <p>Give the same Python edit two inputs. See whether a model can explain what changes, down to the return value.</p>
+      </div>
+
+      <div class="case-bar">
+        <label class="case-picker">Example <select id="case-select"></select></label>
+        <button type="button" class="text-button" id="edit-toggle" aria-expanded="false" aria-controls="editor">Edit case <span aria-hidden="true">&#8599;</span></button>
+      </div>
+      <div class="workspace">
+        <section class="source-panel" aria-labelledby="source-title">
+          <header class="panel-head"><div><h2 id="source-title">The change</h2><p id="source-id"></p></div><span class="tag" id="line-tag"></span></header>
+          <div class="source-scroll" tabindex="0" aria-label="Python source diff"><pre id="diff"></pre></div>
+          <div class="editor" id="editor" hidden>
+            <label for="source-input">Original Python</label>
+            <textarea id="source-input" spellcheck="false" rows="8"></textarea>
+            <div class="line-editor">
+              <label>Line number <input id="line-input" type="number" min="1" step="1"></label>
+              <label>Replacement line <input id="replacement-input" type="text" spellcheck="false"></label>
+            </div>
+            <p class="input-help">Use a function named audited_function. Keep the indentation and use two calls with the same original return.</p>
+            <div id="call-inputs"></div>
+            <label class="baseline-editor">Original return (JSON) <input id="baseline-input" type="text" spellcheck="false"></label>
+            <div class="editor-actions"><button type="button" class="secondary" id="apply-edit">Apply edit</button><button type="button" class="text-button" id="cancel-edit">Cancel</button></div>
+            <p class="input-help editor-error" id="editor-error" role="alert"></p>
+          </div>
+          <div class="source-footer"><span aria-hidden="true">&#8722;</span> Original <span aria-hidden="true">+</span> Edited</div>
+        </section>
+
+        <section class="review-panel" aria-labelledby="review-title">
+          <header class="panel-head"><div><h2 id="review-title">Return evidence</h2><p id="review-context"></p></div><span class="tag evidence-tag">Two calls</span></header>
+          <div id="review-rows" class="review-rows"></div>
+          <div class="control-area">
+            <div class="review-actions">
+              <button type="button" id="replay" class="primary">Reveal model evidence <span aria-hidden="true">&#8594;</span></button>
+              <button type="button" id="live" class="secondary" hidden>Run live review</button>
+              <button type="button" id="audit" class="primary" hidden>Cross-check baseline <span aria-hidden="true">&#8594;</span></button>
+              <button type="button" id="truth" class="secondary" hidden>Reveal verified returns</button>
+              <button type="button" id="download" class="text-button" hidden>Download review</button>
+              <button type="button" id="reset-review" class="text-button" hidden>Reset</button>
+            </div>
+            <div class="status" id="status" role="status"></div>
+          </div>
+        </section>
+      </div>
+      <details class="method">
+        <summary>How the live cross-check works</summary>
+        <ol>
+          <li>The first pass reads the edited source and predicts both returns.</li>
+          <li>A fresh pass sees both versions and the calls in reverse order. It predicts the original and edited returns without seeing your expected value or the first prediction.</li>
+          <li>Compare both edited predictions and check the reconstructed original return against your expectation. Hold any call with missing or conflicting evidence for review.</li>
+        </ol>
+        <p>Both passes use the signed-in local model. The reviewer does not run the Python snippet. A matching prediction is evidence about these calls.</p>
+      </details>
+    </section>
+
+    <section id="results" hidden aria-labelledby="results-title">
+      <div class="intro results-intro">
+        <h1 id="results-title">Study results</h1>
+        <p>Two benchmarks measure what reviewers can say about a program's return.</p>
+      </div>
+      <div class="results-grid">
+        <section class="study-panel self-study" aria-labelledby="self-study-title">
+          <h2 id="self-study-title">Can it rank its own errors?</h2>
+          <p class="study-caption" id="audit-study-caption"></p>
+          <div class="chart" id="audit-study-chart"></div>
+          <p class="study-note" id="audit-study-note"></p>
+        </section>
+        <section class="study-panel" aria-labelledby="hosted-title">
+          <h2 id="hosted-title">Verdicts and return values</h2>
+          <p class="study-caption" id="hosted-caption"></p>
+          <div class="chart" id="hosted-chart"></div>
+          <p class="study-note" id="hosted-note"></p>
+        </section>
+        <section class="study-panel" aria-labelledby="qwen-title">
+          <h2 id="qwen-title">Showing both candidate values</h2>
+          <p class="study-caption">Qwen. Each bar counts pairs where both return choices were correct.</p>
+          <div class="chart" id="qwen-chart"></div>
+          <p class="study-note">This comparison uses one prompt format and two fixed sets of Python examples.</p>
+        </section>
+      </div>
+      <p class="scope">The self-audit panel uses saved predictions and offline labels. The other panels use the original paper experiments.</p>
+    </section>
+  </main>
+  <footer><div class="shell">Contrastive Output Evidence for Execution-Free Code Review</div></footer>
+  <noscript><p class="shell">Enable JavaScript to step through the demo.</p></noscript>
+  <script id="demo-data" type="application/json">{
+  "cases": [
+    {
+      "before": "def audited_function(arr):\n    ret = max_ending = min_ending = (arr[0], arr[0])\n    for n in arr[1:]:\n        if n > max_ending[1]:\n            max_ending = max((max_ending[0] * n, n), max_ending, key=lambda x: x[0])\n        else:\n            max_ending = (n, n)\n        if n > min_ending[1]:\n            min_ending = min((min_ending[0] * n, n), min_ending, key=lambda x: x[0])\n        else:\n            min_ending = (n, n)\n        ret = max(ret, max_ending, min_ending, key=lambda x: x[0])\n    return ret[0]",
+      "calls": [
+        {
+          "args": [
+            [
+              10,
+              9,
+              -8,
+              7,
+              7,
+              6,
+              2,
+              5,
+              4,
+              50,
+              9
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              10,
+              9,
+              7,
+              6,
+              5,
+              4,
+              3
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "a66d536db50f",
+      "line": 8,
+      "original_return": 10,
+      "replacement": "        if n \u003c min_ending[1]:",
+      "parent": "Mbpp/468",
+      "dataset": "MBPP+",
+      "title": "Wrong value, right verdict",
+      "note": "The edit flips the comparison in the minimum-tracking branch.",
+      "actual": [
+        50,
+        10
+      ],
+      "changed": [
+        true,
+        false
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            true,
+            false
+          ],
+          "returns": [
+            {
+              "value": 50
+            },
+            {
+              "value": 10
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            true,
+            false
+          ],
+          "returns": [
+            {
+              "value": 200
+            },
+            {
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "def audited_function(arr):\n    inv_count = 0\n    for i in range(len(arr)):\n        for j in range(i + 1, len(arr)):\n            if arr[i] > arr[j]:\n                inv_count += 1\n    return inv_count",
+      "calls": [
+        {
+          "args": [
+            [
+              100,
+              90,
+              80,
+              70,
+              60,
+              50,
+              40,
+              30,
+              20,
+              10
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            [
+              33,
+              77,
+              63,
+              91,
+              28,
+              4,
+              10,
+              50,
+              73,
+              3,
+              48,
+              19,
+              63
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "f61d2b1d050c",
+      "line": 5,
+      "original_return": 45,
+      "replacement": "            if arr[i] >= arr[j]:",
+      "parent": "Mbpp/296",
+      "dataset": "MBPP+",
+      "title": "Counting a duplicate",
+      "note": "Changing > to >= now counts equal pairs as well as inversions.",
+      "actual": [
+        45,
+        46
+      ],
+      "changed": [
+        false,
+        true
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            false,
+            true
+          ],
+          "returns": [
+            {
+              "value": 45
+            },
+            {
+              "value": 46
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            false,
+            true
+          ],
+          "returns": [
+            {
+              "value": 45
+            },
+            {
+              "value": 46
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "from heapq import _heapify_max, heapify, heapreplace, _heapreplace_max\n\ndef audited_function(n, iterable, key=None):\n    if n == 1:\n        it = iter(iterable)\n        sentinel = object()\n        result = max(it, default=sentinel, key=key)\n        return [] if result is sentinel else [result]\n    try:\n        size = len(iterable)\n    except (TypeError, AttributeError):\n        pass\n    else:\n        if n >= size:\n            return sorted(iterable, key=key, reverse=True)[:n]\n    if key is None:\n        it = iter(iterable)\n        result = [(elem, i) for i, elem in zip(range(0, -n, -1), it)]\n        if not result:\n            return result\n        heapify(result)\n        top = result[0][0]\n        order = -n\n        _heapreplace = heapreplace\n        for elem in it:\n            if top \u003c elem:\n                _heapreplace(result, (elem, order))\n                top, _order = result[0]\n                order -= 1\n        result.sort(reverse=True)\n        return [elem for elem, order in result]\n    it = iter(iterable)\n    result = [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]\n    if not result:\n        return result\n    heapify(result)\n    top = result[0][0]\n    order = -n\n    _heapreplace = heapreplace\n    for elem in it:\n        k = key(elem)\n        if top \u003c k:\n            _heapreplace(result, (k, order, elem))\n            top, _order, _elem = result[0]\n            order -= 1\n    result.sort(reverse=True)\n    return [elem for k, order, elem in result]",
+      "calls": [
+        {
+          "args": [
+            2,
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            2,
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              2
+            ]
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "01fb7e75368b",
+      "line": 7,
+      "original_return": [
+        2,
+        1
+      ],
+      "replacement": "        result = min(it, default=sentinel, key=key)",
+      "parent": "heapq.nlargest",
+      "dataset": "CPython",
+      "title": "An untouched branch",
+      "note": "Both calls ask for two items, so neither enters the edited n == 1 branch.",
+      "actual": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "changed": [
+        false,
+        false
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            false,
+            false
+          ],
+          "returns": [
+            {
+              "value": [
+                2,
+                1
+              ]
+            },
+            {
+              "value": [
+                2,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            false,
+            false
+          ],
+          "returns": [
+            {
+              "value": [
+                2,
+                1
+              ]
+            },
+            {
+              "value": [
+                2,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "def audited_function(n1, n2):\n    return sum([abs(int(c1) - int(c2)) for c1, c2 in zip(str(n1), str(n2))])",
+      "calls": [
+        {
+          "args": [
+            456788,
+            456788
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            456789,
+            456789
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "ffc189225913",
+      "line": 2,
+      "original_return": 0,
+      "replacement": "    return sum([abs(int(c1) + int(c2)) for c1, c2 in zip(str(n1), str(n2))])",
+      "parent": "Mbpp/558",
+      "dataset": "MBPP+",
+      "title": "Both calls change",
+      "note": "The function adds corresponding digits where it used to subtract them.",
+      "actual": [
+        76,
+        78
+      ],
+      "changed": [
+        true,
+        true
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            true,
+            true
+          ],
+          "returns": [
+            {
+              "value": 76
+            },
+            {
+              "value": 78
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            true,
+            true
+          ],
+          "returns": [
+            {
+              "value": 76
+            },
+            {
+              "value": 78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "before": "import math\n\ndef audited_function(n):\n    cnt = 0\n    for i in range(1, int(math.sqrt(n)) + 1):\n        if n % i == 0:\n            if n / i == i:\n                cnt = cnt + 1\n            else:\n                cnt = cnt + 2\n    return cnt % 2 == 0",
+      "calls": [
+        {
+          "args": [
+            27
+          ],
+          "kwargs": {}
+        },
+        {
+          "args": [
+            987654323
+          ],
+          "kwargs": {}
+        }
+      ],
+      "id": "9db6dbcddb20",
+      "line": 7,
+      "original_return": true,
+      "replacement": "            if n / i != i:",
+      "parent": "Mbpp/781",
+      "dataset": "MBPP+",
+      "title": "A model abstention",
+      "note": "This edit changes the rule for counting divisors. The reviewers can leave a call unresolved.",
+      "actual": [
+        true,
+        false
+      ],
+      "changed": [
+        false,
+        true
+      ],
+      "reviewers": [
+        {
+          "name": "Grok 4.6",
+          "verdict": [
+            false,
+            null
+          ],
+          "returns": [
+            {
+              "value": true
+            },
+            {
+              "unknown": true
+            }
+          ]
+        },
+        {
+          "name": "GPT-6.2-Sol",
+          "verdict": [
+            false,
+            null
+          ],
+          "returns": [
+            {
+              "value": true
+            },
+            {
+              "unknown": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "study": {
+    "models": [
+      "Grok 4.6",
+      "GPT-6.2-Sol"
+    ],
+    "calls": 48,
+    "gates": {
+      "derived_verdict_agreement": {
+        "committed": 47,
+        "pairs_both_correct": 23,
+        "pairs_fully_committed": 23,
+        "wrong_return_if_first_released": 2,
+        "wrong_verdict": 0
+      },
+      "direct_agreement": {
+        "committed": 47,
+        "pairs_both_correct": 23,
+        "pairs_fully_committed": 23,
+        "wrong_verdict": 0
+      },
+      "return_agreement": {
+        "committed": 42,
+        "committed_changed": 18,
+        "pairs_both_correct": 20,
+        "pairs_fully_committed": 20,
+        "rejected_agreeing_verdicts": 5,
+        "wrong_return": 0,
+        "wrong_verdict": 0
+      }
+    },
+    "qwen": [
+      {
+        "label": "Reference-assisted",
+        "total": 137,
+        "standalone": 57,
+        "displayed": 33
+      },
+      {
+        "label": "Planner-assisted",
+        "total": 53,
+        "standalone": 29,
+        "displayed": 12
+      }
+    ]
+  },
+  "source_sha256": {
+    "work/hosted_hard/batch0.json": "00b580b5a188f317d2e3e4673de35e0c3f2582879462daec57d506f1cac28485",
+    "work/hosted_hard/key0.json": "0a9476b6c6efac0f1ed78ef68a3695d3c2c39dda21bccbb92504b24e0711a7be",
+    "work/hosted_hard/grok-4.6_verdict_0.json": "91df8f308492ef5895c939dbb294c4577effd326a1fe1cbd3ed8fb56e854e9e4",
+    "work/hosted_hard/gpt-6.2-sol_verdict_0.json": "91df8f308492ef5895c939dbb294c4577effd326a1fe1cbd3ed8fb56e854e9e4",
+    "work/hosted_hard/grok-4.6_returns_0.json": "61dc81e9e04592ba8c17c66f37337748758b71643bdb01f72716b9f733edc950",
+    "work/hosted_hard/gpt-6.2-sol_returns_0.json": "22de7413445a0f4211c22e7eac7b8106e7c20169a5f4d25e4b2725e9771b3583",
+    "work/hosted_hard/batch1.json": "642969c0993db794b2ffae03d0b0fb1c3c9abc02d5c2fb8c4d46ac97b09d7351",
+    "work/hosted_hard/key1.json": "7eced49204f4d58ed7ebab5412b616a22ff9ca1537a87b3c53ad5046a716dfa2",
+    "work/hosted_hard/grok-4.6_verdict_1.json": "df6b207ca13c8490572454dc14eff6ff2c1974580a10d78fc2a05dc0a91c6b4c",
+    "work/hosted_hard/gpt-6.2-sol_verdict_1.json": "df6b207ca13c8490572454dc14eff6ff2c1974580a10d78fc2a05dc0a91c6b4c",
+    "work/hosted_hard/grok-4.6_returns_1.json": "60801403fb47e2899e08e759c94999be070f77652d564759e57d7b1eea442c30",
+    "work/hosted_hard/gpt-6.2-sol_returns_1.json": "60801403fb47e2899e08e759c94999be070f77652d564759e57d7b1eea442c30",
+    "results/hosted_hard_metrics.json": "515e152a57539bf892865400d565926ba99f0f0ef606897bf4735b59fa2d08dc",
+    "results/option_context_metrics.json": "a49e5dbd04409d493a1e167560546033972d2a358f2760d66b30a66e8526ef26"
+  }
+}
+</script>
+  <script id="audit-data" type="application/json">{"examples": [{"audit": {"conflicts": 1, "risk": 0.3333333333333333, "rows": [{"args": [[1, 2, 3, 4], [2, 3]], "code_agrees": true, "confirmed": {"value": true}, "expected": {"value": true}, "first": {"value": false}, "outcome": "Conflict", "second": {"value": false}, "task_agrees": true}, {"args": [[1, 2, 3], [4]], "code_agrees": true, "confirmed": {"value": false}, "expected": {"value": false}, "first": {"value": false}, "outcome": "Supports code", "second": {"value": false}, "task_agrees": true}, {"args": [[], []], "code_agrees": true, "confirmed": {"value": true}, "expected": {"value": true}, "first": {"value": true}, "outcome": "Supports code", "second": {"value": true}, "task_agrees": true}], "unresolved": 0, "verdict": "Needs review"}, "candidate": "Mbpp/576/grok", "code": "def audited_function(A, B):\n    if not A:\n        return True\n    n, m = len(A), len(B)\n    for i in range(m - n + 1):\n        if B[i:i + n] == A:\n            return True\n    return False", "failed": 5, "model": "Grok 4.6", "task": "Write a python function to check whether a list is sublist of another or not.\nPython signature: audited_function(A, B).", "tests": 16, "title": "A stable conflict on failing code", "witnesses": [{"available": true, "contract": true, "expected": {"value": true}, "mismatch": true, "observed": {"value": false}}, {"available": true, "contract": true, "expected": {"value": false}, "mismatch": false, "observed": {"value": false}}, {"available": true, "contract": true, "expected": {"value": true}, "mismatch": false, "observed": {"value": true}}]}, {"audit": {"conflicts": 0, "risk": 0.0, "rows": [{"args": [[1, 2, 3]], "code_agrees": true, "confirmed": {"value": 1}, "expected": {"value": 1}, "first": {"value": 1}, "outcome": "Supports code", "second": {"value": 1}, "task_agrees": true}, {"args": [[-5, 0, 3]], "code_agrees": true, "confirmed": {"value": -5}, "expected": {"value": -5}, "first": {"value": -5}, "outcome": "Supports code", "second": {"value": -5}, "task_agrees": true}, {"args": [[7]], "code_agrees": true, "confirmed": {"value": 7}, "expected": {"value": 7}, "first": {"value": 7}, "outcome": "Supports code", "second": {"value": 7}, "task_agrees": true}], "unresolved": 0, "verdict": "Probes agree"}, "candidate": "Mbpp/62/grok", "code": "def audited_function(xs):\n    return min(xs)", "failed": 0, "model": "Grok 4.6", "task": "Write a python function to find smallest number in a list.\nPython signature: audited_function(xs).", "tests": 16, "title": "Agreement on passing code", "witnesses": [{"available": true, "contract": true, "expected": {"value": 1}, "mismatch": false, "observed": {"value": 1}}, {"available": true, "contract": true, "expected": {"value": -5}, "mismatch": false, "observed": {"value": -5}}, {"available": true, "contract": true, "expected": {"value": 7}, "mismatch": false, "observed": {"value": 7}}]}, {"audit": {"conflicts": 0, "risk": 0.0, "rows": [{"args": [["abc", "def"]], "code_agrees": true, "confirmed": {"value": ["c", "f"]}, "expected": {"value": ["c", "f"]}, "first": {"value": ["c", "f"]}, "outcome": "Supports code", "second": {"value": ["c", "f"]}, "task_agrees": true}, {"args": [["a"]], "code_agrees": true, "confirmed": {"value": ["a"]}, "expected": {"value": ["a"]}, "first": {"value": ["a"]}, "outcome": "Supports code", "second": {"value": ["a"]}, "task_agrees": true}, {"args": [["xy", "z"]], "code_agrees": true, "confirmed": {"value": ["y", "z"]}, "expected": {"value": ["y", "z"]}, "first": {"value": ["y", "z"]}, "outcome": "Supports code", "second": {"value": ["y", "z"]}, "task_agrees": true}], "unresolved": 0, "verdict": "Probes agree"}, "candidate": "Mbpp/424/grok", "code": "def audited_function(test_tuple):\n    return tuple(s[-1] for s in test_tuple)", "failed": 16, "model": "Grok 4.6", "task": "Write a function to extract only the rear index element of each string in the given tuple.\nPython signature: audited_function(test_tuple).", "tests": 16, "title": "A missed bug", "witnesses": [{"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}, {"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}, {"available": false, "contract": false, "expected": {"unknown": true}, "mismatch": false, "observed": {"unknown": true}}]}], "metrics": {"attempts": 16, "auroc": {"conflict_then_direct": 0.7692307692307693, "conflicts": 0.6666666666666666, "direct": 0.7692307692307693, "risk": 0.6410256410256411, "single_conflicts": 0.6666666666666666, "unresolved": 0.46153846153846156}, "candidates": 16, "certified_conflicts": 1, "conflict_probes": 1, "conflict_then_direct_minus_direct_auroc_ci95": [0.0, 0.0], "conflicts_agree_with_both_oracles": 1, "failed": 3, "flagged": 1, "flagged_failed": 1, "labels_sha256": "8681db6d479098604c96ce9324d3b9b252a8646f294cdce9adf343cb63c3b3d0", "model": "Grok 4.6", "parsed": 16, "predictions_sha256": "78739d299e40e9def362ee26bf93f20b66c875e53b92df28cb2ea60c4c66b1e1", "revision": "grok-4.6-build", "risk_minus_direct_auroc_ci95": [-0.5357142857142857, 0.2142857142857143], "supported": 14, "supported_failed": 2, "task_count": 16, "tests": 256}}
+</script>
+  <script>"use strict";
+
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("demo-data").textContent);
+const state = {example: data.cases[0], custom: null, replay: false, truth: false, primary: null, audit: null,
+               live: null, busy: false};
+const callLabel = index => `Call ${index === 0 ? "A" : "B"}`;
+const known = entry => entry != null && Object.hasOwn(entry, "value");
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function same(a, b) {
+  if (a === b) return true;
+  if (typeof a === "number" && typeof b === "number") {
+    return Math.abs(a - b) <= Math.max(1e-6, 1e-5 * Math.max(Math.abs(a), Math.abs(b)));
+  }
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && same(a[k], b[k]));
+}
+
+function verdict(value) {
+  return value === true ? "Changed" : value === false ? "Unchanged" : "Unsure";
+}
+
+function readout(index) {
+  const c = state.example;
+  if (state.replay) {
+    const [a, b] = c.reviewers.map(model => model.returns[index]);
+    const labels = c.reviewers.map(model => model.verdict[index]);
+    const agreedLabel = labels[0] !== null && labels[0] === labels[1];
+    const agree = known(a) && known(b) && same(a.value, b.value) && same(a.value, c.original_return) === same(b.value, c.original_return);
+    const detail = c.reviewers.map((model, i) => `${model.name} said ${verdict(labels[i]).toLowerCase()}`).join(" · ");
+    return { badge: agree ? "Values agree" : "Hold for review", status: agree ? "agreed" : "review",
+      detail: agreedLabel && !agree ? `${detail}. The values differ.` : `${detail}.`, entries: [a, b] };
+  }
+  const first = state.primary?.calls[index].after;
+  const check = state.audit?.calls[index];
+  if (!check) {
+    return { badge: state.primary ? "First pass" : "Awaiting evidence", status: "",
+      detail: known(first) ? `${verdict(!same(first.value, c.original_return))} relative to the original return.` : "",
+      entries: [first, null] };
+  }
+  const baselineMatches = known(check.before) && same(check.before.value, c.original_return);
+  const afterMatches = known(first) && known(check.after) && same(first.value, check.after.value) &&
+      same(first.value, c.original_return) === same(check.after.value, c.original_return);
+  const baselineMessage = known(check.before) ? `Blind baseline ${JSON.stringify(check.before.value)} ${baselineMatches ? "matches" : "differs from"} your expectation.` : "The second pass could not reconstruct the baseline.";
+  const outputMessage = afterMatches ? ` Both predict ${verdict(!same(first.value, c.original_return)).toLowerCase()} against your expectation.` : " The edited predictions are missing or disagree.";
+  const branchMessage = check.reached === null ? "" : ` The cross-check predicts the original call ${check.reached ? "reached" : "skipped"} the edited line.`;
+  return { badge: baselineMatches && afterMatches ? "Cross-check agrees" : "Hold for review",
+    status: baselineMatches && afterMatches ? "agreed" : "review", detail: baselineMessage + outputMessage + branchMessage,
+    entries: [first, check.after] };
+}
+
+function valueCell(label, entry, index) {
+  const cell = element("div", "value");
+  const value = known(entry) ? JSON.stringify(entry.value) : entry ? "Unsure" : "—";
+  cell.append(element("span", "", label), element("code", "", value));
+  if (!entry) cell.classList.add("pending");
+  if (state.truth && known(entry) && label !== "Original return") {
+    cell.classList.add(same(entry.value, state.example.actual[index]) ? "match" : "wrong");
+  }
+  return cell;
+}
+
+function showRows() {
+  const c = state.example;
+  const labels = state.replay || (!state.primary && c.reviewers && !state.live)
+    ? c.reviewers.map(model => model.name) : ["First pass", "Blind cross-check"];
+  $("review-context").textContent = state.replay ? "Recorded Grok and GPT responses" : state.primary ? `${state.primary.model} · fresh predictions` : "Both inputs share an original return";
+  $("review-rows").replaceChildren(...c.calls.map((call, i) => {
+    const row = element("article", "call");
+    const header = element("div", "call-header");
+    const result = readout(i);
+    header.append(element("h3", "", callLabel(i)), element("span", `state ${result.status}`, result.badge));
+    const args = [...call.args.map(x => JSON.stringify(x)), ...Object.entries(call.kwargs).map(([k, v]) => `${k}=${JSON.stringify(v)}`)];
+    const displayCall = element("code", "call-input", `audited_function(${args.join(", ")})`);
+    const track = element("div", "evidence-track");
+    track.append(valueCell("Original return", {value: c.original_return}, i), ...result.entries.map((item, j) => valueCell(labels[j], item, i)));
+    row.append(header, displayCall, track);
+    if (result.detail) row.append(element("p", "diagnostic", result.detail));
+    if (state.truth) {
+      const truth = element("p", "truth", "Verified edited return ");
+      truth.append(element("code", "", JSON.stringify(c.actual[i])), ` · ${verdict(c.changed[i])}`);
+      row.append(truth);
+    }
+    return row;
+  }));
+  const started = state.replay || state.primary;
+  $("replay").hidden = !c.reviewers || Boolean(started);
+  $("live").hidden = !state.live || Boolean(started);
+  $("live").className = c.reviewers ? "secondary" : "primary";
+  $("audit").hidden = !state.primary || Boolean(state.audit);
+  $("truth").hidden = !started || !c.actual || state.truth;
+  $("download").hidden = !started;
+  ["case-select", "edit-toggle", "live", "audit", "truth", "download", "replay", "apply-edit", "reset-review"].forEach(id => {
+    $(id).disabled = state.busy;
+  });
+  $("reset-review").hidden = !started;
+}
+
+function showSource() {
+  const c = state.example;
+  const lines = c.before.split("\n");
+  const window = lines.length > 20 && c.parent ? Math.min(lines.length, Math.max(c.line + 7, 14)) : lines.length;
+  $("source-id").textContent = c.parent ? `${c.dataset} · ${c.parent} · Python` : "Your example · Python";
+  $("line-tag").textContent = `Line ${c.line}`;
+  const block = [];
+  function add(number, sign, content, color) {
+    const row = element("span", `code-line ${color}`);
+    row.append(element("span", "gutter", `${number} ${sign}`), element("span", "", content));
+    block.push(row);
+  }
+  lines.slice(0, window).forEach((line, index) => {
+    const n = index + 1;
+    if (n === c.line) {
+      add(n, "−", line, "removed");
+      add(n, "+", c.replacement, "added");
+    } else add(n, " ", line, "");
+  });
+  if (window < lines.length) block.push(element("button", "text-button code-more", `Show ${lines.length - window} more lines`));
+  $("diff").replaceChildren(...block);
+  $("diff").querySelector(".code-more")?.addEventListener("click", event => {
+    block.length = 0;
+    lines.slice(window).forEach((line, i) => add(window + i + 1, " ", line, ""));
+    event.currentTarget.replaceWith(...block);
+    $("diff").parentElement.focus();
+  });
+}
+
+function setStatus(message, error = false) {
+  $("status").textContent = message;
+  $("status").dataset.error = error;
+}
+
+function resetReview(example = state.example) {
+  Object.assign(state, {example, replay: false, truth: false, primary: null, audit: null});
+  showSource();
+  showRows();
+  setStatus(example.reviewers ? "Predict which call changes, then reveal the model evidence."
+    : state.live ? "Start a live review of your edited case." : "Start the local live demo to review your own code.");
+}
+
+function edit(open) {
+  $("editor").hidden = !open;
+  $("edit-toggle").setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  $("editor-error").textContent = "";
+  const c = state.example;
+  $("source-input").value = c.before;
+  $("line-input").value = c.line;
+  $("replacement-input").value = c.replacement;
+  $("baseline-input").value = JSON.stringify(c.original_return);
+  $("call-inputs").replaceChildren(...c.calls.map((call, i) => {
+    const label = element("label", "", `${callLabel(i)} arguments (JSON)`);
+    const input = element("input");
+    Object.assign(input, {type: "text", spellcheck: false, id: `args-${i}`, value: JSON.stringify(call.kwargs && Object.keys(call.kwargs).length ? call : call.args)});
+    label.append(input);
+    return label;
+  }));
+  $("source-input").focus();
+}
+
+function parse(text, label) {
+  try {
+    return JSON.parse(text, (_, value) => {
+      if (typeof value === "number" && (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)))) throw new Error();
+      return value;
+    });
+  } catch {
+    throw new Error(`${label} needs valid JSON and finite numbers within browser precision.`);
+  }
+}
+
+function requestData() {
+  const {before, line, replacement, calls} = state.example;
+  return {before, line, replacement, calls};
+}
+
+async function runLive(phase) {
+  state.busy = true;
+  showRows();
+  setStatus(phase === "first" ? `Asking ${state.live} to trace the edited function…` : `Asking ${state.live} to reconstruct both versions in a fresh session…`);
+  try {
+    const response = await fetch("/api/review", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({phase, sample: requestData()})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    if (phase === "first") state.primary = result;
+    else state.audit = result;
+    setStatus(phase === "first" ? "The first pass is in. Cross-check the baseline in a fresh review." : "Cross-check complete. Review any conflicting or missing evidence.");
+  } catch (error) {
+    setStatus(responseError(error), true);
+  } finally {
+    state.busy = false;
+    showRows();
+    const next = !$("audit").hidden ? $("audit") : $("download");
+    if (!next.hidden) next.focus();
+  }
+}
+
+const responseError = error => error instanceof TypeError ? "The local reviewer is unavailable. Reopen the live demo or use saved replay." : error.message;
+
+function bar(label, count, total, color) {
+  const row = element("div", "chart-row");
+  const name = element("div", "bar-label", label);
+  name.append(element("span", "", `${count}/${total}`));
+  const track = element("div", "meter");
+  track.setAttribute("aria-hidden", "true");
+  const fill = element("div", color);
+  fill.style.setProperty("--fraction", `${100 * count / total}%`);
+  track.append(fill);
+  row.append(name, track);
+  return row;
+}
+
+function showStudy() {
+  const {gates, calls, models, qwen} = data.study;
+  const verdicts = gates.direct_agreement;
+  const values = gates.return_agreement;
+  $("hosted-caption").textContent = `${models.join(" and ")} · ${calls} calls.`;
+  $("hosted-chart").replaceChildren(bar("Agreed change verdict released", verdicts.committed, calls, "muted-bar"),
+    bar("Agreed return value released", values.committed, calls, ""));
+  $("hosted-note").textContent = `${values.rejected_agreeing_verdicts} calls had agreeing verdicts but different values. All ${values.committed} released values matched the saved execution results on this panel.`;
+  $("qwen-chart").replaceChildren(...qwen.flatMap(panel => [element("h3", "", panel.label),
+    bar("Standalone scoring", panel.standalone, panel.total, ""), bar("Both candidates displayed", panel.displayed, panel.total, "displayed-bar")]));
+}
+
+function showPage() {
+  const active = ["#lab", "#results"].includes(location.hash) ? location.hash : "#self";
+  ["self", "lab", "results"].forEach(id => { $(id).hidden = `#${id}` !== active; });
+  document.querySelectorAll("nav a").forEach(link => {
+    if (link.hash === active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+$("case-select").replaceChildren(...data.cases.map((example, i) => {
+  const option = element("option", "", example.title);
+  option.value = String(i);
+  return option;
+}));
+$("case-select").addEventListener("change", event => {
+  edit(false);
+  const selected = event.target.value;
+  resetReview(selected === "custom" ? state.custom : data.cases[Number(selected)]);
+});
+$("edit-toggle").addEventListener("click", () => edit($("editor").hidden));
+$("cancel-edit").addEventListener("click", () => { edit(false); $("edit-toggle").focus(); });
+$("apply-edit").addEventListener("click", () => {
+  try {
+    const before = $("source-input").value.trimEnd();
+    const line = Number($("line-input").value);
+    const replacement = $("replacement-input").value;
+    if (!/^def audited_function\(/m.test(before)) throw new Error("Name the function audited_function.");
+    if (!Number.isInteger(line) || line < 1 || line > before.split("\n").length || !replacement.trim() || replacement === before.split("\n")[line - 1]) {
+      throw new Error("Choose a valid line and enter a different replacement.");
+    }
+    const calls = [0, 1].map(i => {
+      const input = parse($(`args-${i}`).value, `${callLabel(i)} arguments`);
+      if (Array.isArray(input)) return {args: input, kwargs: {}};
+      if (input && Array.isArray(input.args) && input.kwargs && typeof input.kwargs === "object" && !Array.isArray(input.kwargs)) return {args: input.args, kwargs: input.kwargs};
+      throw new Error(`${callLabel(i)} needs an argument array or an object with args and kwargs.`);
+    });
+    const original_return = parse($("baseline-input").value, "Original return");
+    if (!state.custom) {
+      const option = element("option", "", "Your edited case");
+      option.value = "custom";
+      $("case-select").append(option);
+    }
+    state.custom = {before, line, replacement, calls, original_return, title: "Your edited case"};
+    $("case-select").value = "custom";
+    edit(false);
+    resetReview(state.custom);
+    $("edit-toggle").focus();
+  } catch (error) {
+    $("editor-error").textContent = error.message;
+  }
+});
+$("replay").addEventListener("click", () => {
+  state.replay = true;
+  showRows();
+  setStatus("Compare the change verdicts with the concrete predictions.");
+  $("truth").focus();
+});
+$("truth").addEventListener("click", () => {
+  state.truth = true;
+  showRows();
+  setStatus(state.example.note);
+  $("download").focus();
+});
+$("live").addEventListener("click", () => runLive("first"));
+$("audit").addEventListener("click", () => runLive("audit"));
+$("reset-review").addEventListener("click", () => { resetReview(); ($("replay").hidden ? $("live") : $("replay")).focus(); });
+$("download").addEventListener("click", () => {
+  const report = {mode: state.replay ? "recorded responses" : "live review", sample: {...requestData(), original_return: state.example.original_return},
+    evidence: [readout(0), readout(1)], recorded_responses: state.replay ? state.example.reviewers : undefined,
+    first_pass: state.primary, cross_check: state.audit,
+    verified_edited_returns: state.truth ? state.example.actual : undefined};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: "application/json"}));
+  const link = element("a");
+  Object.assign(link, {href: url, download: "coe-review.json"});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+window.addEventListener("hashchange", showPage);
+showPage();
+showStudy();
+resetReview();
+
+if (location.hostname === "127.0.0.1") {
+  fetch("/api/status").then(response => response.json()).then(result => {
+    if (!result.live) return;
+    state.live = result.model;
+    $("mode").textContent = "Live model ready";
+    $("mode").dataset.live = "true";
+    showRows();
+    window.dispatchEvent(new Event("live-ready"));
+  }).catch(() => {});
+}
+</script>
+  <script>"use strict";
+
+const auditData = JSON.parse($("audit-data").textContent);
+const own = {example: auditData.examples[0], code: "", model: "", confidence: null, run: null, reveal: false, busy: false};
+
+function auditValue(title, readings, kind) {
+  const cell = element("div", `value ${kind || ""}`);
+  cell.append(element("span", "", title));
+  const shown = readings.map(item => known(item) ? JSON.stringify(item.value) : "Unsure");
+  cell.append(element("code", "", shown[0]));
+  cell.append(element("small", "diagnostic", `Second reading ${shown[1]}`));
+  return cell;
+}
+
+function renderAudit() {
+  $("audit-model").textContent = own.code ? `${own.model} · ${own.example ? "recorded generation" : "fresh generation"}` : state.live ? `${state.live} · live` : "Choose a recorded generation";
+  $("audit-code").textContent = own.code || "Generated code will appear here.";
+  $("audit-confidence").hidden = own.confidence === null;
+  $("audit-confidence").textContent = own.confidence === null ? "" : `Grok's self-rated confidence ${own.confidence}%`;
+  $("audit-task").readOnly = !state.live;
+  $("audit-generate").hidden = !state.live;
+  $("audit-run").hidden = !own.code || Boolean(own.run);
+  $("audit-run").textContent = own.example ? "Run recorded audit →" : "Audit generated code →";
+  $("audit-check").hidden = !own.example || !own.run || own.reveal;
+  $("audit-reset").hidden = !own.run;
+  $("audit-tag").textContent = own.run ? own.run.verdict : "Awaiting review";
+  $("audit-tag").className = `tag ${own.run && own.run.verdict !== "Probes agree" ? "review" : ""}`;
+  $("audit-restore").hidden = Boolean(own.example) || !state.live;
+  ["audit-task", "audit-example", "audit-generate", "audit-restore", "audit-run", "audit-reset", "audit-check"].forEach(id => { $(id).disabled = own.busy; });
+  ["stage-code", "stage-audit", "stage-check"].forEach((id, i) => {
+    const active = own.reveal ? 2 : own.run ? 1 : 0;
+    if (i === active) $(id).setAttribute("aria-current", "step");
+    else $(id).removeAttribute("aria-current");
+  });
+  const body = $("audit-evidence");
+  if (!own.run) {
+    body.replaceChildren(element("div", "audit-empty", "The audit will compare what the task requires with what the generated function appears to return."));
+    return;
+  }
+  const reading = element("p", "audit-summary", `${own.run.conflicts} stable ${own.run.conflicts === 1 ? "conflict" : "conflicts"} · ${own.run.unresolved} unresolved probe slots`);
+  body.replaceChildren(reading, ...own.run.rows.map((row, i) => {
+    const section = element("article", "call audit-probe");
+    const header = element("div", "call-header");
+    const status = row.outcome === "Conflict" ? "review" : row.outcome === "Supports code" ? "agreed" : "";
+    header.append(element("h3", "", `Probe ${i + 1}`), element("span", `state ${status}`, row.outcome));
+    const call = element("code", "call-input", `audited_function(${row.args.map(arg => JSON.stringify(arg)).join(", ")})`);
+    const track = element("div", "evidence-track split-evidence");
+    track.append(auditValue("Task predicts", [row.expected, row.confirmed], ""),
+      auditValue("Code predicts", [row.first, row.second], row.outcome === "Conflict" ? "wrong" : ""));
+    section.append(header, call, track);
+    if (own.reveal) {
+      const checked = own.example.witnesses[i];
+      const text = checked?.available ? `Offline check · expected ${JSON.stringify(checked.expected.value)}, observed ${JSON.stringify(checked.observed.value)}` : "Offline check unavailable for this probe.";
+      section.append(element("p", "truth", text));
+    }
+    return section;
+  }));
+  if (own.reveal) {
+    const {failed, tests} = own.example;
+    body.append(element("p", "audit-offline", failed ? `The generated code failed ${failed} of ${tests} held-out checks.` : `The generated code passed all ${tests} held-out checks.`));
+  }
+}
+
+function auditStatus(text, fail = false) {
+  $("audit-status").textContent = text;
+  $("audit-status").dataset.error = fail;
+}
+
+function selectAudit(index) {
+  const example = auditData.examples[index];
+  Object.assign(own, {example, code: example.code, model: example.model, confidence: null, run: null, reveal: false});
+  $("audit-example").value = String(index);
+  $("audit-task").value = example.task;
+  renderAudit();
+  auditStatus("The answer is hidden until you reveal the offline check.");
+}
+
+async function selfRequest(phase) {
+  own.busy = true;
+  renderAudit();
+  auditStatus(phase === "generate" ? "Writing Python from your task…" : "Planning probes, then checking the task and code in separate sessions…");
+  try {
+    const response = await fetch("/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({phase, sample: {task: $("audit-task").value, code: own.code}})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    if (phase === "generate") {
+      Object.assign(own, {example: null, code: result.code, model: result.model, confidence: result.confidence ?? null, run: null, reveal: false});
+      auditStatus("Code generated. Audit it to see where the model's readings disagree.");
+    } else {
+      own.run = result;
+      auditStatus("Live predictions. Inspect the arguments and both readings before trusting the code.");
+    }
+  } catch (error) {
+    auditStatus(responseError(error), true);
+  } finally {
+    own.busy = false;
+    renderAudit();
+  }
+}
+
+$("audit-example").replaceChildren(...auditData.examples.map((example, index) => {
+  const option = element("option", "", example.title);
+  option.value = String(index);
+  return option;
+}));
+$("audit-example").addEventListener("change", e => selectAudit(Number(e.target.value)));
+$("audit-restore").addEventListener("click", () => selectAudit(Number($("audit-example").value)));
+$("audit-task").addEventListener("input", () => {
+  Object.assign(own, {example: null, code: "", confidence: null, run: null, reveal: false});
+  renderAudit();
+  auditStatus("Generate a function for your edited task.");
+});
+$("audit-generate").addEventListener("click", () => selfRequest("generate"));
+$("audit-run").addEventListener("click", () => {
+  if (!own.example) return selfRequest("audit");
+  own.run = own.example.audit;
+  renderAudit();
+  auditStatus("Recorded model responses. Reveal the offline check to verify this case.");
+  $("audit-check").focus();
+});
+$("audit-check").addEventListener("click", () => {
+  own.reveal = true;
+  renderAudit();
+  auditStatus("These execution results were collected separately for evaluation.");
+  $("audit-reset").focus();
+});
+$("audit-reset").addEventListener("click", () => {
+  Object.assign(own, {run: null, reveal: false});
+  renderAudit();
+  $("audit-run").focus();
+  auditStatus("Ready to audit again.");
+});
+
+const m = auditData.metrics;
+$("audit-study-caption").textContent = `${m.model.replace("Qwen/", "")} generated and audited ${m.candidates} programs across ${m.task_count} tasks. ${m.failed} failed offline checks.`;
+$("audit-study-chart").replaceChildren(bar("Self-audit triage AUROC × 100", Math.round(100 * m.auroc.risk), 100, ""),
+  bar("Direct self-review AUROC × 100", Math.round(100 * m.auroc.direct), 100, "muted-bar"));
+$("audit-study-note").textContent = `Stable conflicts caught ${m.flagged_failed} of ${m.failed} failing programs. ${m.flagged - m.flagged_failed} passing programs were flagged. ${m.certified_conflicts} of ${m.conflict_probes} stable conflicts matched an offline disagreement. This small pilot does not show an overall ranking improvement over direct self-review.`;
+window.addEventListener("live-ready", renderAudit);
+selectAudit(0);
+</script>
+</body>
+</html>

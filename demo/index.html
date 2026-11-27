@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try an execution-free code review. Inspect a Python edit, compare model predictions, and reveal a verified return.">
+  <title>Contrastive Output Evidence | Review Lab</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-wrap">
+      <a class="brand" href="#self" aria-label="Contrastive Output Evidence, Self-audit">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <span>Contrastive Output Evidence</span>
+      </a>
+      <nav aria-label="Project sections">
+        <a href="#self" aria-current="page">Self-audit</a>
+        <a href="#lab">Edit review</a>
+        <a href="#results">Study results</a>
+      </nav>
+      <span class="mode" id="mode">Saved replay</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="self" aria-labelledby="self-title">
+      <div class="intro">
+        <h1 id="self-title">Can AI catch its own bug?</h1>
+        <p>Ask one model to write a function and check its behavior. It sees the task and its own code. It never runs the program.</p>
+      </div>
+      <div class="audit-steps" aria-label="Audit stages">
+        <span id="stage-code" aria-current="step">1. Write code</span><span id="stage-audit">2. Compare readings</span><span id="stage-check">3. Reveal offline evidence</span>
+      </div>
+      <div class="workspace self-workspace">
+        <section class="source-panel" aria-labelledby="self-source-title">
+          <header class="panel-head"><div><h2 id="self-source-title">Python task</h2><p id="audit-model"></p></div></header>
+          <div class="task-input">
+            <label for="audit-example">Recorded example</label>
+            <select id="audit-example"></select>
+            <label for="audit-task">Task description</label>
+            <textarea id="audit-task" rows="4" spellcheck="true" maxlength="2200"></textarea>
+            <div class="review-actions">
+              <button class="primary" type="button" id="audit-generate" hidden>Generate code <span aria-hidden="true">&#8594;</span></button>
+              <button class="secondary" type="button" id="audit-restore" hidden>Restore example</button>
+            </div>
+          </div>
+          <div class="source-scroll" id="audit-code-box" tabindex="0" aria-label="Generated Python source"><pre id="audit-code"></pre></div>
+          <p id="audit-confidence" class="source-footer" hidden></p>
+        </section>
+        <section class="review-panel" aria-labelledby="self-review-title">
+          <header class="panel-head"><div><h2 id="self-review-title">Self-audit</h2><p>Same model, separate readings</p></div><span class="tag" id="audit-tag">Awaiting review</span></header>
+          <div id="audit-evidence" class="audit-evidence"></div>
+          <div class="control-area">
+            <div class="review-actions">
+              <button class="primary" id="audit-run" type="button">Run recorded audit <span aria-hidden="true">&#8594;</span></button>
+              <button class="secondary" id="audit-check" type="button" hidden>Reveal offline check</button>
+              <button class="text-button" id="audit-reset" type="button" hidden>Reset</button>
+            </div>
+            <div class="status" id="audit-status" role="status"></div>
+          </div>
+        </section>
+      </div>
+      <details class="method" id="self-method">
+        <summary>How the self-audit separates the task from the code</summary>
+        <ol>
+          <li>From the task alone, the model proposes up to three inputs and predicts what the function should return. A fresh task-only reading double-checks those predictions.</li>
+          <li>Two code-only readings trace the same inputs, in forward and reverse order. They never see the task or its predicted answers.</li>
+          <li>When both task readings agree and both code readings agree, compare them. A mismatch flags a potential bug. Missing or unstable readings remain uncertain.</li>
+        </ol>
+        <p>Agreement covers the chosen probes. The model can still make the same mistake in both readings. Live reviews send the task and code to the signed-in model.</p>
+      </details>
+    </section>
+    <section id="lab" hidden aria-labelledby="lab-title">
+      <div class="intro">
+        <h1 id="lab-title">Review before you run.</h1>
+        <p>Give the same Python edit two inputs. See whether a model can explain what changes, down to the return value.</p>
+      </div>
+
+      <div class="case-bar">
+        <label class="case-picker">Example <select id="case-select"></select></label>
+        <button type="button" class="text-button" id="edit-toggle" aria-expanded="false" aria-controls="editor">Edit case <span aria-hidden="true">&#8599;</span></button>
+      </div>
+      <div class="workspace">
+        <section class="source-panel" aria-labelledby="source-title">
+          <header class="panel-head"><div><h2 id="source-title">The change</h2><p id="source-id"></p></div><span class="tag" id="line-tag"></span></header>
+          <div class="source-scroll" tabindex="0" aria-label="Python source diff"><pre id="diff"></pre></div>
+          <div class="editor" id="editor" hidden>
+            <label for="source-input">Original Python</label>
+            <textarea id="source-input" spellcheck="false" rows="8"></textarea>
+            <div class="line-editor">
+              <label>Line number <input id="line-input" type="number" min="1" step="1"></label>
+              <label>Replacement line <input id="replacement-input" type="text" spellcheck="false"></label>
+            </div>
+            <p class="input-help">Use a function named audited_function. Keep the indentation and use two calls with the same original return.</p>
+            <div id="call-inputs"></div>
+            <label class="baseline-editor">Original return (JSON) <input id="baseline-input" type="text" spellcheck="false"></label>
+            <div class="editor-actions"><button type="button" class="secondary" id="apply-edit">Apply edit</button><button type="button" class="text-button" id="cancel-edit">Cancel</button></div>
+            <p class="input-help editor-error" id="editor-error" role="alert"></p>
+          </div>
+          <div class="source-footer"><span aria-hidden="true">&#8722;</span> Original <span aria-hidden="true">+</span> Edited</div>
+        </section>
+
+        <section class="review-panel" aria-labelledby="review-title">
+          <header class="panel-head"><div><h2 id="review-title">Return evidence</h2><p id="review-context"></p></div><span class="tag evidence-tag">Two calls</span></header>
+          <div id="review-rows" class="review-rows"></div>
+          <div class="control-area">
+            <div class="review-actions">
+              <button type="button" id="replay" class="primary">Reveal model evidence <span aria-hidden="true">&#8594;</span></button>
+              <button type="button" id="live" class="secondary" hidden>Run live review</button>
+              <button type="button" id="audit" class="primary" hidden>Cross-check baseline <span aria-hidden="true">&#8594;</span></button>
+              <button type="button" id="truth" class="secondary" hidden>Reveal verified returns</button>
+              <button type="button" id="download" class="text-button" hidden>Download review</button>
+              <button type="button" id="reset-review" class="text-button" hidden>Reset</button>
+            </div>
+            <div class="status" id="status" role="status"></div>
+          </div>
+        </section>
+      </div>
+      <details class="method">
+        <summary>How the live cross-check works</summary>
+        <ol>
+          <li>The first pass reads the edited source and predicts both returns.</li>
+          <li>A fresh pass sees both versions and the calls in reverse order. It predicts the original and edited returns without seeing your expected value or the first prediction.</li>
+          <li>Compare both edited predictions and check the reconstructed original return against your expectation. Hold any call with missing or conflicting evidence for review.</li>
+        </ol>
+        <p>Both passes use the signed-in local model. The reviewer does not run the Python snippet. A matching prediction is evidence about these calls.</p>
+      </details>
+    </section>
+
+    <section id="results" hidden aria-labelledby="results-title">
+      <div class="intro results-intro">
+        <h1 id="results-title">Study results</h1>
+        <p>Two benchmarks measure what reviewers can say about a program's return.</p>
+      </div>
+      <div class="results-grid">
+        <section class="study-panel self-study" aria-labelledby="self-study-title">
+          <h2 id="self-study-title">Can it rank its own errors?</h2>
+          <p class="study-caption" id="audit-study-caption"></p>
+          <div class="chart" id="audit-study-chart"></div>
+          <p class="study-note" id="audit-study-note"></p>
+        </section>
+        <section class="study-panel" aria-labelledby="hosted-title">
+          <h2 id="hosted-title">Verdicts and return values</h2>
+          <p class="study-caption" id="hosted-caption"></p>
+          <div class="chart" id="hosted-chart"></div>
+          <p class="study-note" id="hosted-note"></p>
+        </section>
+        <section class="study-panel" aria-labelledby="qwen-title">
+          <h2 id="qwen-title">Showing both candidate values</h2>
+          <p class="study-caption">Qwen. Each bar counts pairs where both return choices were correct.</p>
+          <div class="chart" id="qwen-chart"></div>
+          <p class="study-note">This comparison uses one prompt format and two fixed sets of Python examples.</p>
+        </section>
+      </div>
+      <p class="scope">The self-audit panel uses saved predictions and offline labels. The other panels use the original paper experiments.</p>
+    </section>
+  </main>
+  <footer><div class="shell">Contrastive Output Evidence for Execution-Free Code Review</div></footer>
+  <noscript><p class="shell">Enable JavaScript to step through the demo.</p></noscript>
+  <script id="demo-data" type="application/json">/* DATA */</script>
+  <script id="audit-data" type="application/json">/* AUDIT DATA */</script>
+  <script>/* SCRIPT */</script>
+  <script>/* AUDIT SCRIPT */</script>
+</body>
+</html>

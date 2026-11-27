@@ -1,0 +1,151 @@
+\begin{abstract}
+We evaluate what an execution-free LLM reviewer can infer about a program's return. On 137 reference-assisted swaps where the two implementations return opposite hypothesized values, Qwen gets both predictions right on 38 pairs with order-balanced choices and 57 with standalone continuation scoring. Keeping the scorer fixed and displaying both hypotheses lowers this count to 33. On 53 planner-assisted swaps, the corresponding contrast is 29 versus 12. Signature-adjusted Contrastive Output Evidence (COE) reaches 65/137, an uncertain 5.8-point increment over raw scoring (95\% interval from minus 5.5 to 17.5 points). On selected-suite ranking, COE scores 61.9\% versus 64.3\% for direct review. We then hold the edit and old return fixed across two calls on 96 MBPP+ and 14 CPython functions. With the edited return withheld, the before--after likelihood drop shows no consistent gain over patched-source likelihood. Finally, Grok 4.6 and GPT-6.2-Sol agree correctly on 47 of 48 change verdicts while disagreeing on five concrete returns. Requiring value agreement releases 18/24 affected and 24/24 unchanged calls. All 42 released values match the oracle under its tolerance on this panel.
+\end{abstract}
+
+\begin{IEEEkeywords}
+code review, large language models, program behavior, specification change, uncertainty estimation
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A code reviewer may need to judge the same implementation against two versions of a requirement before usable tests exist. Consistency between generated solutions can miss a systematic misunderstanding of a requirement. A direct correctness judge can also infer what a program should return from the specification and mistake that for what the program actually returns. Separating intended behavior from the behavior read from the source makes both claims auditable.
+
+Hiding the requirement leaves an output-prediction problem. Free-form simulation must produce an exact value, while showing proposed outputs introduces a display order. In an initial audit of 150 generated-code calls whose output matched exactly one hypothesis on a certified probe, Qwen chose the same class on just 17 when the two values changed order (including the neither class in both views). In a separate substitution analysis, using actual candidate returns in the audit increased fixed-specification ranking on certified probes from 58.7\% to 94.0\%, compared with 60.7\% when substituting only the true reference outputs. These offline diagnostics motivated a redesign of the code-side scorer.
+
+We introduce Contrastive Output Evidence (COE). A planner proposes calls and expected values from two natural-language requirements. The code-side scorer compares a value's likelihood with the body visible or withheld. We evaluate three distinct claims. The first diagnostic swaps implementations at a fixed call and grades both predictions against two output hypotheses. Both swap scorers are blinded to the requirements. The second fixes a source edit and the original return across two calls, then asks a reviewer to rank the affected call with its new return withheld. The hosted diagnostic asks models to return a change label or predict the edited value, varying how many calls actually change. We also measure candidate ranking against selected test suites to examine whole-program performance.
+
+\section{Related Work}
+
+\input{related}
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Requirement-Side Proposal}
+
+The planner receives two requirement descriptions and their signatures, with no implementation. It proposes up to three calls $x_j$ it predicts are valid, with distinct expected values $v_{j0}$ and $v_{j1}$. We filter duplicate calls, malformed JSON, and pairs of equal proposed values. The planner may return an empty panel. All candidates for a task share the same retained calls and hypothesized values.
+
+\subsection{Code-Side Scoring}
+
+For a candidate source $c$, let $h(c)$ denote its parsed outer function signature followed by a body-withheld marker. The mask removes helpers and decorators as well as the body. The reviewer sees source context and call arguments, with the requirements and competing value withheld. The context $P(c,x)$ includes the chat template and fixed assistant prefix \verb|{"value":|. We serialize each hypothesized value as compact ASCII JSON with sorted keys, append the closing brace, and tokenize that target separately from the prefix to obtain $y_1,\ldots,y_L$. Scoring ends at the closing brace and excludes the end-of-sequence token.
+
+\begin{align}
+ \ell(v;c,x) &= \sum_{t=1}^{L} \log p_\theta(y_t \mid P(c,x), y_{<t}), \\
+ D(v;c,x) &= \ell(v;c,x)-\ell(v;h(c),x), \label{eq:delta}\\
+ S_k(c) &= \frac{1}{m}\sum_{j=1}^m D(v_{jk};c,x_j).
+\end{align}
+
+Both likelihoods score the same target token IDs. The estimate is for one serialized token path. Scoring values independently removes display order from that comparison. The contrast $D$ measures the change in log likelihood associated with revealing the body. These scores provide uncalibrated evidence for sampled behaviors. Empty panels yield equal zero scores.
+
+For a code swap, let $m_i$ be the raw score for value 0 minus the score for value 1 for implementation $i$. For equal signatures the contrast subtracts the same offset $b$ from both margins, so $(m_0-b)-(m_1-b)=m_0-m_1$. When implementation $i$ returns value $i$, both choices are correct if $m_1+\varepsilon<b<m_0-\varepsilon$ for the tie threshold $\varepsilon=10^{-9}$. Masking can move the decision boundary while preserving directional evidence.
+
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Cohort and Baselines}
+
+HumanEval+ \cite{liu2023evalplus} and EvoEval Subtle \cite{xia2024evoeval} supply original and modified requirements. Of 100 Subtle tasks, 76 have a parseable pair with references that pass their selected suites and disagree on at least one shared published input. The benchmark includes 448 archived generated implementations (152 each from GPT-4 Turbo and DeepSeek-Coder 6.7B Instruct and 144 from StarCoder2-3B) and 152 reference controls. Review and execution use the same normalized Python AST rendered as source, with a shared entry-point name. Qwen2.5-Coder-3B-Instruct \cite{hui2024qwen} supplies the planner and initial reviewer with BF16 scoring and left padding on an NVIDIA L40S. Scores use no fitted parameters or label-tuned thresholds.
+
+Direct review reads code and both requirements and scores five labels: original only, revised only, both, neither, and uncertain. The score for a requirement sums the probabilities of its only label and both. Free-output review generates returns and scores the fraction matching each requirement's hypotheses, counting unknowns as mismatches. Order-balanced recognition presents both values and neither in two orders, aligns the labels, and averages their normalized next-token probabilities. The swap diagnostic forces a binary decision between the values. The display ablation appends an \texttt{Offered return values} block after the call and averages log likelihood over both orders. The targets and assistant prefix are fixed. Other controls include mean token likelihood, subtraction of empty-source likelihood, and the signature alone.
+
+\subsection{Execution-Grounded Audits}
+
+Each suite contains up to 64 shared calls and up to 64 additional calls from its remaining upstream inputs, selected by hash. A candidate passes if all selected outputs match the version's reference. The typed oracle uses relative float tolerance $10^{-5}$ plus the upstream absolute tolerance for the original version and $10^{-6}$ for the revised version. Candidate ranking compares a passing and failing implementation from the same task and generator under a fixed requirement. Version ranking compares requirements for a candidate that passes exactly one. Strict crossed accuracy requires all four comparisons to be correct in an opposite-label $2\times 2$ group. A score margin within $10^{-9}$ is a tie, worth half credit in pairwise ranking and zero in strict accuracy. The 95\% percentile intervals cluster 4,000 paired resamples by parent task, and estimates weight eligible cases equally unless stated otherwise. The peer-review reanalysis holds both input panels and logged model scores fixed. Added checkpoint, coverage, and component analyses are retrospective.
+
+We execute probe calls offline in fresh Bubblewrap sandboxes with a 100-ms call limit. A certified probe satisfies the published original input contract and yields distinct comparable reference outputs. An executable revised contract is unavailable. Projection maps tuples and lists to arrays and preserves boolean and null types. We compare numeric leaves with relative tolerance $10^{-5}$ and absolute tolerance $10^{-6}$. Failed calls and unsupported returns are unavailable. We retain same-task, same-generator pairs whose observed returns match opposite proposed values. Both-correct requires both true-value margins to exceed $10^{-9}$. Direction credits the sign of their sum, with half credit for a tie, even when both decisions favor one value.
+
+For the reference-assisted panel, we take up to three retained reference-disagreement witnesses per task from the shared suite calls. We select the smallest salted hash among those absent from the planner panel and losslessly representable in JSON. Seventy-four parent tasks supply an eligible witness. The two executed reference returns become the hypotheses. Of 438 generated-code calls, 410 give comparable returns and 28 are unavailable. Of the 410, 332 match exactly one value and 78 match neither, yielding 137 opposite-output swaps across 67 tasks. The planner panel yields 200 comparable calls on certified probes, with 150 matching exactly one hypothesis and 50 matching neither. It supplies 53 swaps across 16 tasks. Observed candidate returns supply eligibility and labels only. The two panels share parent tasks.
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Forced-Binary Results on Matched Code Swaps}
+\label{tab:swaps}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Planner} & \multicolumn{2}{c}{Reference-assisted} \\
+\cmidrule(lr){2-3} \cmidrule(l){4-5}
+Method & Both & Direction & Both & Direction \\
+\midrule
+Recognize & 20 & 47 & 38 & 108 \\
+Raw \(\ell\) & 29 & 52 & 57 & 104 \\
+Raw with displayed values & 12 & 47 & 33 & 100 \\
+Length-normalized \(\ell\) & 31 & 51 & 53 & 105 \\
+Empty-source contrast & 33 & 52 & 62 & 104 \\
+COE & 32 & 52 & 65 & 103 \\
+Signature only & 0 & 28 & 4 & 71 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Directional totals include half-credit ties. Denominators are 53 and 137 pairs from 16 and 67 tasks, respectively.
+\end{table}
+
+\subsection{Predictions After Swapping the Code}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/swap_ablation.pdf}
+\caption{Paired effects on both-correct accuracy over 137 reference-assisted swaps. Error bars show 95\% parent-task bootstrap intervals. The display ablation uses Qwen.}
+\label{fig:swap_ablation}
+\end{figure}
+
+On the original planned inputs, COE gets both returns right on 32 of 53 swaps, up from 20 with recognition, a 22.6-point gain with an interval spanning zero (\(-3.2\) to \(47.9\) points). On the distinct published inputs, the gain is 19.7 points (6.6 to 32.8), from 38/137 to 65/137. Restricting to the 128 published-input swaps with equal signatures gives 61/128 versus 35/128. The published-input audit also finds 238/332 individually correct choices with COE versus 212.5/332 with recognition (half credit for ties), a 7.7-point gain (0.5 to 15.2).
+
+For Qwen, the raw continuation protocol improves over choices by 13.9 points (2.8 to 25.5) on the reference-assisted panel. The retrospective display ablation holds the scorer fixed and loses 17.5 points (\(-26.9\) to \(-9.4\)) on that panel and 32.1 points (\(-47.1\) to \(-20.4\)) on planner calls. Directional changes are \(-2.9\) (\(-14.6\) to \(8.2\)) and \(-9.4\) points (\(-21.9\) to \(2.9\)), respectively. These comparisons concern this display template and scorer. COE gains 5.8 points over raw (\(-5.5\) to \(17.5\)) and 2.2 over the empty-source contrast (\(-3.7\) to \(8.3\)). Figure~\ref{fig:swap_ablation} compares checkpoints. On 128 equal-signature swaps, masking preserves directional credit and changes Qwen's both-correct count from 52 to 61, a 7.0-point gain (\(-5.0\) to \(19.1\)) with 19 improvements and 10 losses.
+
+\subsection{Whole-Program Ranking}
+
+\begin{table}[t]
+\centering
+\caption{Ranking on Selected Test Suites, in Percent}
+\label{tab:ranking}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Candidate & Version & Strict & AUROC \\
+\midrule
+Direct & 64.3 & 66.8 & 29.8 & 68.9 \\
+Free output & 52.1 & 52.5 & 3.3 & 51.3 \\
+Recognize & 62.9 & 60.7 & 19.0 & 52.4 \\
+Raw \(\ell\) & 62.2 & 60.1 & 17.4 & 56.1 \\
+Length-normalized \(\ell\) & 62.2 & 60.7 & 17.4 & 55.1 \\
+Empty-source contrast & 62.2 & 62.4 & 18.2 & 55.3 \\
+COE & 61.9 & 60.4 & 19.0 & 57.6 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize There are 286 candidate comparisons, 298 version comparisons, and 121 strict groups. AUROC pools 896 implementation--requirement cells.
+\end{table}
+
+On selected-suite candidate ranking, the Qwen COE difference from direct review is \(-2.4\) points (\(-10.2\) to \(5.7\)), and recognition also has a higher point estimate (Table~\ref{tab:ranking}). Of 73 proposed inputs, 37 are certified and 30 have both expectations correct. The 24 tasks with no probes yield ties for probe-based methods. Restricting all methods to the 52 tasks with surfaced probes gives COE 68.5\%, recognition 70.1\%, and direct review 66.8\% on 184 comparisons. These covered-task estimates are descriptive. A probe can miss defects unrelated to its requirement distinction.
+
+In Eq.~(3), fixed-requirement ranking subtracts the same mean masked term from both candidates whenever they share a signature. Raw and COE give identical ranking credit on the 162 shared-signature comparisons and the 102 comparisons without probes. Three decisions differ among the 22 remaining comparisons with different signatures.
+
+\subsection{Selective Behavior Including Neither Outputs}
+
+We rank each attempted two-value decision by its larger value score, resolving acceptance-rank ties with a fixed case hash. Any accepted call matching neither value is an error. At half coverage, Qwen COE earns 69/100 versus 58/100 for recognition on planner calls and 138/205 versus 130/205 on reference-assisted calls. A recognition variant ranks by its winning value probability minus its neither probability. It yields 128.5/205 on reference-assisted calls, a COE advantage of 4.6 points (\(-5.2\) to \(14.3\)). At quarter coverage, the point estimates are 74/102 for this baseline and 62/102 for COE (\(-11.8\) points, \(-24.0\) to \(7.8\)). Recognition ranks neither at least as high as both values on 31 of 78 true-neither calls and zero of the 332 single-value calls. Fixed-coverage comparisons describe retrospective selection, with thresholds recomputed in each resample.
+
+\subsection{Inference Budget}
+
+In the Qwen planner-panel run with 600 implementation entries, COE scores 578 full contexts and 95 distinct signature contexts. Matching signature, task, and input allows reuse of a signature context. Two target continuations per context give 1,346 scored sequences, with 196,374 prefix tokens counting repetitions and 4,341 target tokens. Recognition scores 1,156 code-side prompts with 203,998 input tokens. Direct review scores 600 prompts with 227,541 input tokens. Planning adds 76 prompts to each probe-based approach. The code-side continuation scorer uses model log probabilities and performs no target decoding. These counts do not measure request latency.
+
+\input{transfer}
+
+\input{source_swap}
+
+\input{hosted}
+
+\section{Limitations}
+
+The evidence covers short Python functions, curated requirement changes, and synthetic one-line edits. The CPython cases use library source in isolation. Both edit studies concern behavior changes regardless of developer intent and require a known original return. Published inputs and code may overlap model training. Checkpoint comparisons jointly vary weights, tokenizer, chat framing, and precision. Granite reuses Qwen's proposals. The display ablation uses Qwen and one template. The hosted challenge reuses function families from the ranking diagnostic and batches tasks in shared contexts. Its two models can share wrong predictions. Coverage depends on the chosen programs and input pairs, which omit exceptions and unsupported calls.
+
+\section{Conclusion}
+
+Standalone return scoring helps Qwen identify both correct returns from two fixed hypotheses in the reference-assisted audit. Adding the tested display prompt reduces both-correct accuracy under the same continuation scorer. The incremental effect of signature masking remains uncertain, and the corresponding combined gain is smaller on Granite. On matched edits, the original-output likelihood drop fails to consistently improve on patched-source scoring. On the hosted challenge, concrete return agreement reveals where correct change verdicts hide conflicting predictions about the new value.
+
+\section*{Artifact Availability}
+
+The supplemental archive is \texttt{Contrastive-\allowbreak Output-\allowbreak Evidence-\allowbreak IEEE-\allowbreak project.zip}. Its SHA-256 manifest binds the prompts, scores, oracles, and sanitized session records. The README gives the artifact paths and commands for CPU replay, fresh inference, and figure regeneration.

@@ -1,0 +1,46 @@
+\section{Locating Affected Calls Without a New Output}
+\label{sec:local}
+
+The earlier swap diagnostic fixes an input and varies the implementation. The matched-edit diagnostic fixes both source versions and varies the input, with only the pre-edit return available. The primary numerical score uses two separate prompts, each containing one source version and one call. It teacher-forces the recorded value $v_0$ in each prompt and takes the difference
+\begin{equation}
+ R(x)=\ell(v_0;c_{\mathrm{before}},x)-\ell(v_0;c_{\mathrm{after}},x).
+\end{equation}
+Both calls share exactly the same serialized $v_0$. Comparing $R(x)$ across calls cancels additive offsets that are constant within a source or within a call. An input-dependent source bias can remain. The two diagnostics differ in tasks, inputs, and decision rules, so their scores cannot identify the effect of withholding the edited value.
+
+\subsection{Matched Edit Design}
+
+We screen canonical programs and published inputs from MBPP+ v0.2.0 \cite{liu2023evalplus} and 27 Python library functions with fixed input grids from CPython 3.13.5 \cite{cpython3135}. One arithmetic, comparison, Boolean, or builtin change is made to one source line. We retain up to 64 supported calls by hash, then apply the MBPP+ input contract when available. We screen up to 16 edits in hash order. For the first eligible edit, we retain the lowest-hash unchanged call per baseline value and hash-rank its eligible pairings with affected calls. The baseline values must have identical compact JSON serializations. All 440 retained source--call cells were rechecked in fresh sandboxes with CPython 3.13.5 as \texttt{/usr/bin/python3}. Of 378 screened MBPP+ functions, 99 qualify and we keep 96 by fixed hash. Fourteen of 27 CPython functions qualify and all are retained. No selected unedited source exactly matches a normalized source in the earlier cohort.
+
+For example, the edit to the even-length branch of \texttt{statistics.median} replaces index \texttt{i-1} with \texttt{i+1}. On \texttt{[0,0,1,1,1,2]}, the return stays 1.0. On \texttt{[0,1,1,2]}, the same edit changes 1.0 to 1.5. The reviewer scores the original value 1.0 for both calls. The changed return is reserved for the offline label and a separate two-value sensitivity analysis.
+
+\subsection{Results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/affected_call_ranking.pdf}
+\caption{Ranking gains for the likelihood drop over each matched baseline, in percentage points. Positive values favor the drop. Error bars show 95\% function-bootstrap intervals over 96 MBPP+ and 14 CPython pairs. The library panel is descriptive.}
+\label{fig:source_swap}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Affected-Call Ranking on Matched Edits, in Percent}
+\label{tab:affected}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Panel & Old & Patched & Informed & Drop \\
+\midrule
+Qwen & MBPP+ & 54.2 & 67.7 & 55.2 & 66.7 \\
+Granite & MBPP+ & 47.9 & 53.1 & 50.0 & 54.2 \\
+Qwen & CPython & 78.6 & 71.4 & 50.0 & 50.0 \\
+Granite & CPython & 64.3 & 71.4 & 71.4 & 71.4 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Old and Patched rank higher surprise first using one version. Informed uses both versions and the old return. Drop is the before--after likelihood difference. Ties earn half credit.
+\end{table}
+
+We score informed direct review by averaging changed-versus-same log odds over both source and label orders. All contrasts in Fig.~\ref{fig:source_swap} have intervals spanning zero. At a positive-drop threshold, Qwen flags 69 of 110 affected calls and 51 of 110 unchanged calls. Granite flags 59 and 46, respectively. The old-source-only control exceeds the other Qwen scores on CPython, so the selected calls can differ in ways visible without the edit. Providing the edited value in a sensitivity analysis yields a pooled contrast of \(-8.2\) points (\(-20.0\) to \(3.6\)) for Qwen and \(0.9\) points (\(-10.9\) to \(12.7\)) for Granite when using the before--after shift in the two-value margin instead of the patched margin alone.
+
+An offline audit of Python line events reproduces the frozen returns on all 110 pairs. The changed line runs on both calls in 94 pairs and only on the affected call in 16. This instantiates the distinction between reaching a mutation and propagating its effect to an observed output \cite{just2014infection}. On equal-reach pairs, Qwen earns 63 ranking credits with the drop and 62 with patched-source surprise. Granite earns 56 and 53, respectively. The traces are used only for this analysis.
