@@ -1,0 +1,33 @@
+name: Local review on macOS
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify a clean checkout with a local GGUF smoke model
+        shell: bash
+        run: |
+          python3 -m unittest discover -q
+          python3 -m demo
+          cmp index.html output/Contrastive-Output-Evidence-Demo.html
+          runtime=$(mktemp -d)
+          curl -fsSL --max-time 90 -o "$runtime/llama.tar.gz" \
+            https://github.com/ggml-org/llama.cpp/releases/download/b10786/llama-b10786-bin-macos-arm64.tar.gz
+          curl -fsSL --max-time 90 -o "$runtime/smoke.gguf" \
+            https://huggingface.co/ggml-org/models/resolve/499bc8821c6b12b4e53c5bffcb21ec206f212d81/tinyllamas/stories260K.gguf
+          printf '%s  %s\n' \
+            47782edcf0f92591487cc5ba243a194bd98b1921a13b6dd3bbc4e94797d555f0 "$runtime/llama.tar.gz" \
+            270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d "$runtime/smoke.gguf" | shasum -a 256 -c -
+          tar -xzf "$runtime/llama.tar.gz" -C "$runtime"
+          binary=$(find "$runtime" -type f -name llama-completion -print -quit)
+          python3 cross_localization.py review --limit 1 --llama "$binary" --model "$runtime/smoke.gguf" > "$runtime/result.json"
+          python3 -c 'import json, sys; assert len(json.load(open(sys.argv[1]))["predictions"]) == 4' "$runtime/result.json"

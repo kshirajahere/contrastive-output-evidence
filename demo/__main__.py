@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import subprocess
 import threading
 import webbrowser
@@ -10,7 +9,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import live, oversight, self_audit
+from . import live, self_audit
+from .local_model import model_from_args, model_options
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE.parent / "output" / "Contrastive-Output-Evidence-Demo.html"
@@ -36,11 +36,12 @@ def render():
 
 
 class LabServer(ThreadingHTTPServer):
-    def __init__(self, port):
+    def __init__(self, port, backend):
+        self.page = render()
         super().__init__(("127.0.0.1", port), LabHandler)
+        self.backend = backend
         self.origin = f"http://127.0.0.1:{self.server_port}"
         self.review_slot = threading.Lock()
-        self.page = render()
 
 
 class LabHandler(BaseHTTPRequestHandler):
@@ -70,13 +71,12 @@ class LabHandler(BaseHTTPRequestHandler):
         elif self.path == "/":
             self.send(HTTPStatus.OK, self.server.page, "text/html; charset=utf-8")
         elif self.path == "/api/status":
-            self.send_json(HTTPStatus.OK, {"live": True, "model": live.MODEL_LABEL,
-                                          "jev": bool(os.environ.get("TYPESAFE_API_KEY"))})
+            self.send_json(HTTPStatus.OK, {"live": True, "model": self.server.backend.label})
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
 
     def do_POST(self):
-        if self.path not in ("/api/review", "/api/self-audit", "/api/oversight"):
+        if self.path not in ("/api/review", "/api/self-audit"):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         if not self.valid_host() or self.headers.get("Origin") != self.server.origin:
@@ -100,24 +100,14 @@ class LabHandler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.CONFLICT, {"error": "A model review is already running. Try again in a moment."})
             return
         try:
-            phase, sample = request["phase"], request["sample"]
-            if self.path == "/api/oversight":
-                task = sample.get("task") if isinstance(sample, dict) else None
-                code = sample.get("code") if isinstance(sample, dict) else None
-                if phase != "oversight" or not isinstance(task, str) or not 12 <= len(task.strip()) <= 2200:
-                    raise ValueError("Provide a valid task for Jev to review.")
-                if not self_audit.parse_code(json.dumps({"code": code})):
-                    raise ValueError("Generate a Python function before requesting Jev oversight.")
-                result = oversight.review(task, code)
-            else:
-                operation = self_audit.live_request if self.path == "/api/self-audit" else live.review
-                result = operation(phase, sample)
+            operation = self_audit.live_request if self.path == "/api/self-audit" else live.review
+            result = operation(request["phase"], request["sample"], backend=self.server.backend)
         except ValueError as exc:
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
         except subprocess.TimeoutExpired:
             self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": "The model took too long. Retry or use the recorded example."})
         except (RuntimeError, OSError) as exc:
-            message = str(exc) if isinstance(exc, RuntimeError) else "Could not start Grok Build. Check the local CLI installation."
+            message = str(exc) if isinstance(exc, RuntimeError) else "Could not start llama-completion. Check the local installation."
             self.send_json(HTTPStatus.BAD_GATEWAY, {"error": message})
         else:
             self.send_json(HTTPStatus.OK, result)
@@ -130,7 +120,8 @@ class LabHandler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="Run the local reviewer with signed-in Grok Build")
+    parser.add_argument("--live", action="store_true", help="Run fresh review with a local GGUF model")
+    model_options(parser)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
@@ -140,9 +131,9 @@ def main():
         print(OUTPUT)
         return
     try:
-        live.command()
-        with LabServer(args.port) as server:
-            print(f"Live review at {server.origin} using {live.MODEL_LABEL}. Press Ctrl+C to stop.", flush=True)
+        backend = model_from_args(parser, args)
+        with LabServer(args.port, backend) as server:
+            print(f"Local review at {server.origin} using {backend.label}. Press Ctrl+C to stop.", flush=True)
             if not args.no_browser:
                 threading.Thread(target=webbrowser.open, args=(server.origin,), daemon=True).start()
             server.serve_forever()

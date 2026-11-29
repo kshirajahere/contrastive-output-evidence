@@ -8,7 +8,7 @@ Jev independently reviews code from Grok and Qwen. It estimates task support and
 
 Open `index.html` for the offline demo. Start with **esbuild · TypeScript lowering**. Browse the Go and TypeScript excerpts and reveal the audit, independent review, and execution checks. The picker also includes two runnable five-module Python projects. See [the project cases](project_cases/README.md) for code and evidence, [the classroom walkthrough](PRESENTATION.md), and the [IEEE paper](paper.pdf) for the earlier studies.
 
-For a live run, install Python 3.11 or later and [Grok Build](https://docs.x.ai/build/cli/reference). Sign in using `grok login` if needed. Set `TYPESAFE_API_KEY` in your terminal environment to enable live Jev oversight. Start with `python -m demo --live` or double-click `Start-Live-Demo.cmd` on Windows. Choose **Try your own task** and generate a function. The live path uses Grok as the generator and offers both the Grok audit and, when configured, the independent Jev review. It sends your task and generated code to the corresponding providers, and it uses your account quota. The saved examples need no accounts.
+For new predictions, set up a local GGUF model and run `python3 -m demo --live --model /path/to/model.gguf`. For single-line code review, use `python3 cross_localization.py review --model /path/to/model.gguf --limit 1`. Both run without a hosted inference service on macOS or Debian. See the [local setup guide](LOCAL_SETUP.md). Jev and hosted model responses in saved examples are from the earlier studies.
 
 ![A verified disagreement between task and code predictions](demo/classroom-preview.png)
 
@@ -22,7 +22,7 @@ For a live run, install Python 3.11 or later and [Grok Build](https://docs.x.ai/
 
 ```text
 python -m demo
-python -m unittest test_demo test_self_audit test_oversight test_project_cases -v
+python -m unittest test_demo test_self_audit test_oversight test_project_cases test_local_model -v
 ```
 
 The build writes a standalone HTML file. The demo uses the Python standard library. It reads snippets as text and never executes the candidate. Saved execution outcomes were collected separately.

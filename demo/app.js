@@ -317,8 +317,7 @@ if (location.hostname === "127.0.0.1") {
   fetch("/api/status").then(response => response.json()).then(result => {
     if (!result.live) return;
     state.live = result.model;
-    state.jev = result.jev;
-    $("mode").textContent = "Live model ready";
+    $("mode").textContent = "Local model ready";
     $("mode").dataset.live = "true";
     showRows();
     window.dispatchEvent(new Event("live-ready"));

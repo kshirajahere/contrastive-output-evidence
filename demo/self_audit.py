@@ -3,9 +3,7 @@
 import ast
 import json
 import math
-from concurrent.futures import ThreadPoolExecutor
-
-from .live import MODEL_LABEL, model_message, parse_json
+from .live import model_message, parse_json
 
 LIMIT = 3
 VALUE = {"type": ["string", "null"]}
@@ -68,7 +66,7 @@ def parse_code(text):
         return None
     try:
         tree = ast.parse(code)
-    except (SyntaxError, ValueError):
+    except (SyntaxError, ValueError, RecursionError):
         return None
     if not any(isinstance(node, ast.FunctionDef) and node.name == "audited_function" for node in tree.body):
         return None
@@ -154,29 +152,30 @@ def predict(stage, **values):
     return model_message(*prompt(stage, **values))
 
 
-def live_request(phase, sample):
+def live_request(phase, sample, *, backend):
+    def ask(stage, **values):
+        return backend(*prompt(stage, **values))
+
+    label = backend.label
     task = sample.get("task") if isinstance(sample, dict) else None
     if not isinstance(task, str) or not 12 <= len(task.strip()) <= 2200:
         raise ValueError("Describe a small Python function in 12 to 2,200 characters.")
     if phase == "generate":
-        raw = predict("generate", task=task, self_rating=True)
+        raw = ask("generate", task=task, self_rating=True)
         code = parse_code(raw)
         if code is None:
             raise RuntimeError("The model didn't return a Python function. Try again with a clearer task.")
         certainty = object_from(raw).get("confidence")
-        return {"code": code, "model": MODEL_LABEL,
+        return {"code": code, "model": label,
                 "confidence": certainty if type(certainty) is int and 0 <= certainty <= 100 else None}
     code = parse_code(encoded({"code": sample.get("code")}))
     if phase != "audit" or not code:
         raise ValueError("Generate a Python function before auditing it.")
-    probes = parse_probes(predict("plan", task=task))
+    probes = parse_probes(ask("plan", task=task))
     args = [probe["args"] for probe in probes]
     if not args:
-        return dict(score([], [], [], []), model=MODEL_LABEL)
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        spec = pool.submit(predict, "spec", task=task, args=args[::-1])
-        trace = pool.submit(predict, "trace", code=code, args=args)
-        flipped = pool.submit(predict, "trace", code=code, args=args[::-1])
-        result = score(probes, parse_outputs(spec.result(), len(args))[::-1], parse_outputs(trace.result(), len(args)),
-                       parse_outputs(flipped.result(), len(args))[::-1])
-    return dict(result, model=MODEL_LABEL)
+        return dict(score([], [], [], []), model=label)
+    spec = parse_outputs(ask("spec", task=task, args=args[::-1]), len(args))[::-1]
+    trace = parse_outputs(ask("trace", code=code, args=args), len(args))
+    flipped = parse_outputs(ask("trace", code=code, args=args[::-1]), len(args))[::-1]
+    return dict(score(probes, spec, trace, flipped), model=label)

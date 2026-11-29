@@ -88,13 +88,10 @@ function renderAudit() {
   $("custom-task").hidden = Boolean(own.example);
   $("audit-custom").hidden = !state.live || !own.example;
   $("audit-confidence").hidden = own.confidence === null;
-  $("audit-confidence").textContent = own.confidence === null ? "" : `Grok's self-rated confidence ${own.confidence}%`;
+  $("audit-confidence").textContent = own.confidence === null ? "" : `Model’s self-rated confidence ${own.confidence}%`;
   $("audit-run").hidden = !own.code || Boolean(own.run);
   $("audit-run").textContent = own.example ? "Reveal the model’s audit →" : "Audit generated code →";
-  $("audit-oversight").hidden = !own.code || Boolean(own.oversight) ||
-    !(own.example ? own.run && recordedReviews.has(own.example.candidate) : state.jev);
-  $("audit-oversight").className = $("audit-run").hidden ? "primary" : "secondary";
-  $("audit-oversight").textContent = own.example ? "Show Jev’s review" : "Ask Jev to review";
+  $("audit-oversight").hidden = !own.run || Boolean(own.oversight) || !recordedReviews.has(own.example?.candidate);
   $("audit-check").hidden = !own.example || !own.run || own.reveal;
   $("audit-check").className = $("audit-oversight").hidden ? "primary" : "text-button";
   $("audit-reset").hidden = !own.run && !own.oversight;
@@ -203,12 +200,10 @@ function selectAudit(index) {
 async function selfRequest(phase) {
   own.busy = true;
   renderAudit();
-  const reviewing = phase === "oversight";
-  auditStatus(reviewing ? "Jev is reviewing…" :
-    phase === "generate" ? "Generating Python…" : "Checking the task and code separately…");
+  auditStatus(phase === "generate" ? "Generating Python locally…" : "Checking the task and code locally…");
   let next;
   try {
-    const response = await fetch(reviewing ? "/api/oversight" : "/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
+    const response = await fetch("/api/self-audit", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({phase, sample: {task: $("audit-task").value, code: own.code}})});
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
@@ -216,12 +211,9 @@ async function selfRequest(phase) {
     if (phase === "generate") {
       Object.assign(own, {example: null, code: result.code, model: result.model, confidence: result.confidence ?? null, run: null, oversight: null, reveal: false});
       next = $("audit-run");
-    } else if (reviewing) {
-      own.oversight = result;
-      next = own.run ? $("audit-reset") : $("audit-run");
     } else {
       own.run = result;
-      next = !state.jev || own.oversight ? $("audit-reset") : $("audit-oversight");
+      next = $("audit-reset");
     }
   } catch (error) {
     auditStatus(responseError(error), true);
@@ -257,9 +249,10 @@ $("audit-restore").addEventListener("click", () => selectAudit(Number($("audit-e
 $("audit-custom").addEventListener("click", () => {
   Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
   $("code-language").textContent = "Python";
+  $("audit-task").value = "";
   renderAudit();
   $("audit-task").focus();
-  auditStatus("Write a Python task to send it to the signed-in Grok model.");
+  auditStatus("");
 });
 $("audit-task").addEventListener("input", () => {
   Object.assign(own, {example: null, code: "", confidence: null, run: null, oversight: null, reveal: false});
@@ -275,7 +268,7 @@ $("audit-run").addEventListener("click", () => {
   ($("audit-oversight").hidden ? $("audit-check") : $("audit-oversight")).focus();
 });
 $("audit-oversight").addEventListener("click", () => {
-  if (!own.example) return selfRequest("oversight");
+  if (!own.example) return;
   own.oversight = recordedReviews.get(own.example.candidate);
   renderAudit();
   auditStatus("");

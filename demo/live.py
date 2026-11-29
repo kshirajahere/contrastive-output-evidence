@@ -64,7 +64,7 @@ def make_request(phase, sample):
     for source in (before, after):
         try:
             tree = ast.parse(source)
-        except (SyntaxError, ValueError) as exc:
+        except (SyntaxError, ValueError, RecursionError) as exc:
             raise ValueError(f"Both versions need valid Python. Check line {getattr(exc, 'lineno', None) or line}.") from exc
         functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
         if (len(functions) != 1 or functions[0].name != "audited_function" or functions[0].decorator_list
@@ -125,7 +125,7 @@ def extract_grok(events):
     return "".join(fragments)
 
 
-def decode_review(message, phase):
+def decode_review(message, phase, model=MODEL_LABEL):
     expected = {"after"} if phase == "first" else {"before", "after", "reached"}
     try:
         obj = parse_json(message)
@@ -151,7 +151,7 @@ def decode_review(message, phase):
             calls.append(prediction)
     except (ValueError, KeyError, TypeError) as exc:
         raise RuntimeError("The model returned an incomplete or unsupported value. Retry the review.") from exc
-    return {"calls": calls if phase == "first" else calls[::-1], "model": MODEL_LABEL}
+    return {"calls": calls if phase == "first" else calls[::-1], "model": model}
 
 
 def model_message(prompt, schema):
@@ -171,6 +171,6 @@ def model_message(prompt, schema):
         raise RuntimeError("Grok returned an unreadable response. Retry the review.") from exc
 
 
-def review(phase, sample):
+def review(phase, sample, *, backend):
     prompt, schema = make_request(phase, sample)
-    return decode_review(model_message(prompt, schema), phase)
+    return decode_review(backend(prompt, schema), phase, backend.label)

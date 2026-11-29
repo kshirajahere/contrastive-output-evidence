@@ -82,7 +82,7 @@
           <li><strong>Read the task</strong><p>Generate inputs and predict their returns. A second task-only prompt checks them.</p></li>
           <li><strong>Read the code</strong><p>Trace the same inputs twice, reversing their order. Both prompts see only code and inputs.</p></li>
           <li><strong>Compare</strong><p>Flag a mismatch only when both readings on each side agree. Otherwise, mark uncertain inputs.</p></li>
-          <li><strong>Ask Jev</strong><p>Jev reviews the whole function independently and holds inconclusive cases for human review.</p></li>
+          <li><strong>Saved Jev review</strong><p>Recorded examples include Jev’s earlier independent review of the code.</p></li>
         </ol>
       </details>
     </section>
@@ -139,7 +139,7 @@
           <li>A fresh pass sees both versions and the calls in reverse order. It predicts the original and edited returns without seeing your expected value or the first prediction.</li>
           <li>Compare both edited predictions and check the reconstructed original return against your expectation. Hold any call with missing or conflicting evidence for review.</li>
         </ol>
-        <p>Both passes use the signed-in local model. The reviewer does not run the Python snippet. A matching prediction is evidence about these calls.</p>
+        <p>Both passes use your local model and review the Python as text. Agreement applies to these calls.</p>
       </details>
     </section>
 
