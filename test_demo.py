@@ -42,7 +42,7 @@ class DemoTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 parse_json(value)
         with self.assertRaisesRegex(RuntimeError, "unsupported value"):
-            decode_review('{"calls":[{"after":"1e999"},{"after":"null"}]}', "first")
+            decode_review('{"calls":[{"after":"null"}]}', "first")
 
     def test_the_event_log_must_show_a_final_message_without_tools(self):
         message = '{"calls":[{"after":"1"},{"after":"2"}]}'

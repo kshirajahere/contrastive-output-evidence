@@ -125,6 +125,8 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("--port must be between 0 and 65535")
     if not args.live:
         OUTPUT.parent.mkdir(exist_ok=True)
         OUTPUT.write_bytes(render())

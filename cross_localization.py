@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tokenize
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -71,8 +72,12 @@ def proposals(source):
     return list(changes.values())
 
 
+def source_lines(code):
+    return code.replace("\r\n", "\n").replace("\r", "\n").removesuffix("\n").split("\n")
+
+
 def visible_lines(code):
-    return [i for i, line in enumerate(code.splitlines(), 1) if line.strip()]
+    return [i for i, line in enumerate(source_lines(code), 1) if line.strip()]
 
 
 def make_case(item):
@@ -128,7 +133,7 @@ def prepare():
 def locate(requirement, code, model, alternative=None):
     lines = visible_lines(code)
     state = dict(requirement=requirement,
-                 implementation="\n".join(f"{i:2} {line}" for i, line in enumerate(code.splitlines(), 1)))
+                 implementation="\n".join(f"{i:2} {line}" for i, line in enumerate(source_lines(code), 1)))
     if alternative is not None:
         state["alternative_requirement"] = alternative
         state["potential_requirement_differences"] = changed_spans(requirement, alternative)
@@ -218,7 +223,8 @@ def main():
         if args.limit is not None and (args.limit < 1 or args.source):
             command.error("--limit must be positive and is only used for benchmarking")
         if args.source:
-            code = args.source.read_text(encoding="utf-8")
+            with tokenize.open(args.source) as source:
+                code = source.read()
             model = model_from_args(command, args)
             line = locate({"prose": args.requirement}, code, model)
             result = dict(model=model.label, line=int(line) if line.isdigit() else line)
@@ -230,7 +236,7 @@ def main():
         print(json.dumps(result, indent=2))
     except subprocess.TimeoutExpired:
         parser.exit(1, "The local model timed out.\n")
-    except (ValueError, RuntimeError, OSError) as error:
+    except (ValueError, RuntimeError, OSError, SyntaxError) as error:
         parser.exit(1, f"{error}\n")
 
 

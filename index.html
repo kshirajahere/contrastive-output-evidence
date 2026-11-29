@@ -3978,7 +3978,7 @@ const exampleNames = {
   "Mbpp/102/104": "Snake case to camel case · Qwen",
 };
 
-function showSource(code) {
+function showAuditSource(code) {
   const panel = $("audit-code");
   const tokens = /((?:#|\/\/)[^\n]*|\b(?:def|func|class|if|not|return|for|in|while|else|elif|from|import|export|let|const|var|and|or|is|lambda)\b|\b(?:True|False|None|true|false|null|nil|\d+)\b)/g;
   let sourceLine = 1;
@@ -4037,7 +4037,7 @@ function renderAudit() {
   if (own.code) {
     const scroller = $("audit-code-box");
     const scrollTop = scroller.scrollTop;
-    showSource(own.code);
+    showAuditSource(own.code);
     scroller.scrollTop = scrollTop;
   }
   $("audit-spec").hidden = !own.example;
@@ -4116,7 +4116,7 @@ function renderAudit() {
   const focus = own.run.rows.findIndex(row => row.outcome === "Conflict");
   const featured = focus < 0 ? probes[0] : probes[focus];
   const other = probes.filter(probe => probe !== featured);
-  const moreOpen = body.querySelector("details")?.open;
+  const moreOpen = body.querySelector(".other-probes")?.open;
   body.replaceChildren();
   if (featured) body.append(featured);
   if (own.run.unresolved || own.run.conflicts > 1) body.append(reading);
@@ -4205,7 +4205,7 @@ function showCodeLanguage(example, file) {
 $("project-file").addEventListener("change", e => {
   own.code = own.example.files[e.target.value];
   showCodeLanguage(own.example, e.target.value);
-  showSource(own.code);
+  showAuditSource(own.code);
   $("audit-code-box").scrollTop = 0;
 });
 $("audit-restore").addEventListener("click", () => selectAudit(Number($("audit-example").value)));

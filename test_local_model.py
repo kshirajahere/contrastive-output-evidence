@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from cross_localization import CASES, locate, review
+from cross_localization import CASES, locate, main as localize, read_cases, review
 from demo import live, self_audit
 from demo.__main__ import LabServer
 from demo.local_model import LocalModel
@@ -30,6 +30,54 @@ class LocalModelTests(unittest.TestCase):
             self.assertIsNone(self_audit.parse_code(json.dumps({"code": code})))
             with self.assertRaisesRegex(ValueError, "valid Python"):
                 live.make_request("first", dict(before=code, line=2, replacement="    return n + 1", calls=calls))
+
+    def test_edit_preserves_unicode_inside_a_physical_line(self):
+        code = 'def audited_function():\n    text = "a\u2028b"\n    return 1'
+        calls = [{"args": [], "kwargs": {}}] * 2
+        prompt, schema = live.make_request(
+            "first", dict(before=code, line=3, replacement="    return 2", calls=calls))
+        self.assertEqual(json.loads(prompt.rsplit("\n\n", 1)[1])["edited_source"],
+                         code.replace("return 1", "return 2"))
+        array = schema["properties"]["calls"]
+        self.assertEqual((array["minItems"], array["maxItems"]), (2, 2))
+
+    def test_edit_review_keeps_valid_values_when_other_predictions_are_unreadable(self):
+        for unreadable in ("return 2", "1e999", "[" * 1100 + "]" * 1100):
+            with self.subTest(length=len(unreadable)):
+                raw = json.dumps({"calls": [{"after": unreadable}, {"after": "3"}]})
+                result = live.decode_review(raw, "first")
+                self.assertEqual(result["calls"], [{"after": {"unknown": True}}, {"after": {"value": 3}}])
+
+    def test_local_audit_schema_matches_probe_and_prediction_counts(self):
+        for stage, field, args, count in (
+                ("plan", "probes", None, self_audit.LIMIT),
+                ("spec", "values", [[1]], 1),
+                ("trace", "values", [[3], [4]], 2),
+        ):
+            with self.subTest(stage=stage):
+                _, schema = self_audit.prompt(stage, args=args)
+                array = schema["properties"][field]
+                self.assertEqual((array["minItems"], array["maxItems"]), (count, count))
+
+    def test_source_review_honors_python_source_encoding_and_line_numbers(self):
+        code = '# coding: latin-1\r\ndef twice(n):\r\n    return n  # caf\xe9\r\n'
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "local.py"
+            path.write_bytes(code.encode("latin-1"))
+            argv = ["cross_localization.py", "review", "--source", str(path), "--requirement", "Return twice n."]
+            with patch("sys.argv", argv), patch("cross_localization.model_from_args") as runner, patch("builtins.print") as show:
+                runner.return_value.label = "local-test-model"
+                runner.return_value.return_value = '{"line":"3"}'
+                localize()
+                self.assertEqual(json.loads(show.call_args.args[0])["line"], 3)
+                prompt = runner.return_value.call_args.args[0]
+                self.assertIn(" 3     return n  # caf\xe9", json.loads(prompt.rsplit("\n\n", 1)[1])["implementation"])
+
+    def test_bad_port_reports_an_argument_error(self):
+        result = subprocess.run([sys.executable, "-m", "demo", "--live", "--port", "65536"],
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--port must be between 0 and 65535", result.stderr)
 
     def test_localization_rejects_invalid_arguments_before_loading_the_model(self):
         with TemporaryDirectory() as directory:
@@ -63,18 +111,18 @@ class LocalModelTests(unittest.TestCase):
                     self.assertEqual(json.loads(runner("local prompt", {})), {"line": "none"})
 
     def test_localization_fixture_and_schema(self):
-        cases = json.loads(CASES.read_bytes())
+        cases, _ = read_cases(CASES)
         self.assertTrue(cases)
-        code = "def double(n):\n\n    return n\n"
+        code = 'def double(n):\n    text = "a\u2028b"\n    return n\n'
 
         def predict(prompt, schema):
             self.assertIn(" 3     return n", prompt)
-            self.assertEqual(schema["properties"]["line"]["enum"], ["1", "3", "none", "unknown"])
+            self.assertEqual(schema["properties"]["line"]["enum"], ["1", "2", "3", "none", "unknown"])
             return '{"line":"3"}'
 
         self.assertEqual(locate({"prose": "Return twice n."}, code, predict), "3")
         with self.assertRaisesRegex(RuntimeError, "invalid line"):
-            locate({"prose": "Return twice n."}, code, lambda *_: '{"line":"2"}')
+            locate({"prose": "Return twice n."}, code, lambda *_: '{"line":"4"}')
 
         def abstain(*_):
             return '{"line":"unknown"}'

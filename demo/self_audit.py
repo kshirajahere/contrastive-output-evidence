@@ -33,7 +33,8 @@ def prompt(stage, *, task=None, code=None, args=None, self_rating=False):
                 "per positional parameter. Example: f(xs, k) called with xs=[3,5] and k=2 encodes args as \"[[3,5],2]\". "
                 "Prefer boundary cases. Reply only as {\"probes\":[{\"args\":\"[1]\",\"value\":\"2\"}]}. " + values)
         return base + body + "\n\n" + encoded({"task": task}), schema({"probes": {
-            "type": "array", "items": schema({"args": {"type": "string"}, "value": VALUE})}})
+            "type": "array", "minItems": LIMIT, "maxItems": LIMIT,
+            "items": schema({"args": {"type": "string"}, "value": VALUE})}})
     if stage == "spec":
         body = "For each positional argument array, determine the return value required by the task. The code is unavailable. "
         payload = {"task": task, "args": args}
@@ -41,7 +42,7 @@ def prompt(stage, *, task=None, code=None, args=None, self_rating=False):
         body = "Trace audited_function for each positional argument array and predict its actual return, including unintended behavior. "
         payload = {"source": code, "args": args}
     return base + body + values + "Reply only as {\"values\":[\"2\",null]} in the supplied order. Each array in args is one call's complete positional argument list.\n\n" + encoded(payload), schema({
-        "values": {"type": "array", "items": VALUE}})
+        "values": {"type": "array", "minItems": len(args), "maxItems": len(args), "items": VALUE}})
 
 
 def object_from(text):
