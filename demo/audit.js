@@ -103,7 +103,11 @@ function renderAudit() {
   const body = $("audit-evidence");
   if (!own.run) {
     body.replaceChildren();
-    if (!own.code) body.append(element("p", "audit-preview", "Generate a function to start."));
+    if (own.example) {
+      body.append(element("p", "audit-preview", "Inspect the task and code predictions side by side."));
+    } else if (!own.code) {
+      body.append(element("p", "audit-preview", "Generate a function to start."));
+    }
     return;
   }
   const reading = element("p", "audit-summary", `${own.run.conflicts} ${own.run.conflicts === 1 ? "conflict" : "conflicts"} · ${own.run.unresolved} unresolved`);
