@@ -35,9 +35,11 @@ function readout(index) {
     const labels = c.reviewers.map(model => model.verdict[index]);
     const agreedLabel = labels[0] !== null && labels[0] === labels[1];
     const agree = known(a) && known(b) && same(a.value, b.value) && same(a.value, c.original_return) === same(b.value, c.original_return);
-    const detail = c.reviewers.map((model, i) => `${model.name} said ${verdict(labels[i]).toLowerCase()}`).join(" · ");
+    const detail = agreedLabel
+      ? `Both reviewers said ${verdict(labels[0]).toLowerCase()}.`
+      : c.reviewers.map((model, i) => `${model.name} said ${verdict(labels[i]).toLowerCase()}`).join(" · ") + ".";
     return { badge: agree ? "Values agree" : "Hold for review", status: agree ? "agreed" : "review",
-      detail: agreedLabel && !agree ? `${detail}. The values differ.` : `${detail}.`, entries: [a, b] };
+      detail: agreedLabel && !agree ? `${detail} The return predictions differ or are incomplete.` : detail, entries: [a, b] };
   }
   const first = state.primary?.calls[index].after;
   const check = state.audit?.calls[index];
@@ -72,7 +74,7 @@ function showRows() {
   const c = state.example;
   const labels = state.replay || (!state.primary && c.reviewers && !state.live)
     ? c.reviewers.map(model => model.name) : ["First pass", "Blind cross-check"];
-  $("review-context").textContent = state.replay ? "Recorded Grok and GPT responses" : state.primary ? `${state.primary.model} · fresh predictions` : "Both inputs share an original return";
+  $("review-context").textContent = state.replay ? "Recorded predictions" : state.primary ? `${state.primary.model} · fresh predictions` : "Both inputs share an original return";
   $("review-rows").replaceChildren(...c.calls.map((call, i) => {
     const row = element("article", "call");
     const header = element("div", "call-header");

@@ -9,10 +9,10 @@ projectData.forEach(example => recordedReviews.set(example.candidate, example.ov
 const own = {example: examples[0], code: "", model: "", confidence: null, run: null, oversight: null, reveal: false, busy: false};
 
 const exampleNames = {
-  "Mbpp/576/grok": "Sublist check · Grok",
-  "Mbpp/62/grok": "Smallest number · Grok",
-  "Mbpp/424/grok": "Last characters · Grok",
-  "Mbpp/102/104": "Snake case to camel case · Qwen",
+  "Mbpp/576/grok": "Sublist check",
+  "Mbpp/62/grok": "Smallest number",
+  "Mbpp/424/grok": "Last characters",
+  "Mbpp/102/104": "Snake case to camel case",
 };
 
 function showAuditSource(code) {
@@ -288,7 +288,7 @@ $("audit-reset").addEventListener("click", () => {
 });
 
 const m = auditData.metrics;
-$("audit-study-caption").textContent = `${m.candidates} Python functions generated and audited by ${m.model}.`;
+$("audit-study-caption").textContent = `${m.model} wrote and reviewed ${m.candidates} Python functions.`;
 const catchCount = element("div", "catch-count");
 catchCount.append(element("strong", "", `${m.flagged_failed} of ${m.failed}`), element("span", "", "failing functions flagged"));
 $("audit-study-chart").replaceChildren(catchCount);

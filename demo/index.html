@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="See Grok find a possible bug in its own code by comparing two separate readings of the same input.">
+  <meta name="description" content="Review code without running it by comparing what the task expects with what the code would return.">
   <title>Contrastive Output Evidence | Review Lab</title>
   <style>/* STYLE */</style>
 </head>
@@ -82,7 +82,6 @@
           <li><strong>Read the task</strong><p>Generate inputs and predict their returns. A second task-only prompt checks them.</p></li>
           <li><strong>Read the code</strong><p>Trace the same inputs twice, reversing their order. Both prompts see only code and inputs.</p></li>
           <li><strong>Compare</strong><p>Flag a mismatch only when both readings on each side agree. Otherwise, mark uncertain inputs.</p></li>
-          <li><strong>Saved Jev review</strong><p>Recorded examples include Jev’s earlier independent review of the code.</p></li>
         </ol>
       </details>
     </section>
@@ -148,14 +147,14 @@
         <h1 id="results-title">Study results</h1>
       </div>
       <section class="study-panel oversight-study" aria-labelledby="oversight-title">
-        <h2 id="oversight-title">Jev reviews code from Grok and Qwen</h2>
-        <p class="study-caption">Offline tests grade Jev’s task-and-code reviews.</p>
+        <h2 id="oversight-title">Independent review with Jev</h2>
+        <p class="study-caption">Offline tests determine which functions failed.</p>
         <div id="oversight-chart"></div>
         <p class="study-note">Held cases go to human review. Some failures were left unflagged.</p>
       </section>
       <div class="results-grid">
         <section class="study-panel" aria-labelledby="self-study-title">
-          <h2 id="self-study-title">Can Grok flag errors in its own code?</h2>
+          <h2 id="self-study-title">Self-review pilot</h2>
           <p class="study-caption" id="audit-study-caption"></p>
           <div class="chart" id="audit-study-chart"></div>
           <p class="study-note" id="audit-study-note"></p>

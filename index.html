@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="See Grok find a possible bug in its own code by comparing two separate readings of the same input.">
+  <meta name="description" content="Review code without running it by comparing what the task expects with what the code would return.">
   <title>Contrastive Output Evidence | Review Lab</title>
   <style>:root {
   color-scheme: light;
@@ -188,7 +188,7 @@ h2 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
 .other-probes { margin: 0 0 12px; font-size: 13px; }
 .other-probes summary, .prior-results summary, .method-panel summary { color: var(--teal); font-weight: 650; }
 .method-panel { margin-bottom: 28px; font-size: 14px; }
-.method-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin: 12px 0 0; list-style: none; }
+.method-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 12px 0 0; list-style: none; }
 .method-flow li { padding: 0 18px; }
 .method-flow li:first-child { padding-left: 0; }
 .method-flow li + li { border-left: 1px solid var(--rule); }
@@ -313,7 +313,6 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
           <li><strong>Read the task</strong><p>Generate inputs and predict their returns. A second task-only prompt checks them.</p></li>
           <li><strong>Read the code</strong><p>Trace the same inputs twice, reversing their order. Both prompts see only code and inputs.</p></li>
           <li><strong>Compare</strong><p>Flag a mismatch only when both readings on each side agree. Otherwise, mark uncertain inputs.</p></li>
-          <li><strong>Saved Jev review</strong><p>Recorded examples include Jev’s earlier independent review of the code.</p></li>
         </ol>
       </details>
     </section>
@@ -379,14 +378,14 @@ footer { border-top: 1px solid var(--rule); padding-block: 17px; color: var(--mu
         <h1 id="results-title">Study results</h1>
       </div>
       <section class="study-panel oversight-study" aria-labelledby="oversight-title">
-        <h2 id="oversight-title">Jev reviews code from Grok and Qwen</h2>
-        <p class="study-caption">Offline tests grade Jev’s task-and-code reviews.</p>
+        <h2 id="oversight-title">Independent review with Jev</h2>
+        <p class="study-caption">Offline tests determine which functions failed.</p>
         <div id="oversight-chart"></div>
         <p class="study-note">Held cases go to human review. Some failures were left unflagged.</p>
       </section>
       <div class="results-grid">
         <section class="study-panel" aria-labelledby="self-study-title">
-          <h2 id="self-study-title">Can Grok flag errors in its own code?</h2>
+          <h2 id="self-study-title">Self-review pilot</h2>
           <p class="study-caption" id="audit-study-caption"></p>
           <div class="chart" id="audit-study-chart"></div>
           <p class="study-note" id="audit-study-note"></p>
@@ -3672,9 +3671,11 @@ function readout(index) {
     const labels = c.reviewers.map(model => model.verdict[index]);
     const agreedLabel = labels[0] !== null && labels[0] === labels[1];
     const agree = known(a) && known(b) && same(a.value, b.value) && same(a.value, c.original_return) === same(b.value, c.original_return);
-    const detail = c.reviewers.map((model, i) => `${model.name} said ${verdict(labels[i]).toLowerCase()}`).join(" · ");
+    const detail = agreedLabel
+      ? `Both reviewers said ${verdict(labels[0]).toLowerCase()}.`
+      : c.reviewers.map((model, i) => `${model.name} said ${verdict(labels[i]).toLowerCase()}`).join(" · ") + ".";
     return { badge: agree ? "Values agree" : "Hold for review", status: agree ? "agreed" : "review",
-      detail: agreedLabel && !agree ? `${detail}. The values differ.` : `${detail}.`, entries: [a, b] };
+      detail: agreedLabel && !agree ? `${detail} The return predictions differ or are incomplete.` : detail, entries: [a, b] };
   }
   const first = state.primary?.calls[index].after;
   const check = state.audit?.calls[index];
@@ -3709,7 +3710,7 @@ function showRows() {
   const c = state.example;
   const labels = state.replay || (!state.primary && c.reviewers && !state.live)
     ? c.reviewers.map(model => model.name) : ["First pass", "Blind cross-check"];
-  $("review-context").textContent = state.replay ? "Recorded Grok and GPT responses" : state.primary ? `${state.primary.model} · fresh predictions` : "Both inputs share an original return";
+  $("review-context").textContent = state.replay ? "Recorded predictions" : state.primary ? `${state.primary.model} · fresh predictions` : "Both inputs share an original return";
   $("review-rows").replaceChildren(...c.calls.map((call, i) => {
     const row = element("article", "call");
     const header = element("div", "call-header");
@@ -3972,10 +3973,10 @@ projectData.forEach(example => recordedReviews.set(example.candidate, example.ov
 const own = {example: examples[0], code: "", model: "", confidence: null, run: null, oversight: null, reveal: false, busy: false};
 
 const exampleNames = {
-  "Mbpp/576/grok": "Sublist check · Grok",
-  "Mbpp/62/grok": "Smallest number · Grok",
-  "Mbpp/424/grok": "Last characters · Grok",
-  "Mbpp/102/104": "Snake case to camel case · Qwen",
+  "Mbpp/576/grok": "Sublist check",
+  "Mbpp/62/grok": "Smallest number",
+  "Mbpp/424/grok": "Last characters",
+  "Mbpp/102/104": "Snake case to camel case",
 };
 
 function showAuditSource(code) {
@@ -4251,7 +4252,7 @@ $("audit-reset").addEventListener("click", () => {
 });
 
 const m = auditData.metrics;
-$("audit-study-caption").textContent = `${m.candidates} Python functions generated and audited by ${m.model}.`;
+$("audit-study-caption").textContent = `${m.model} wrote and reviewed ${m.candidates} Python functions.`;
 const catchCount = element("div", "catch-count");
 catchCount.append(element("strong", "", `${m.flagged_failed} of ${m.failed}`), element("span", "", "failing functions flagged"));
 $("audit-study-chart").replaceChildren(catchCount);
